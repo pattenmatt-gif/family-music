@@ -89,8 +89,8 @@ function showFind(msg){step='find';$('rooms').innerHTML='';$('more').hidden=true
  hero(`<div class="kicker">Set up</div><div class="ttl">Connect to your Hue Bridge</div>
  <p>This tablet talks straight to the Bridge over your home Wi‑Fi, so it needs to be on the same network.</p>
  <div class="row"><button id="find">Find my Bridge</button></div>
- <details style="border-color:rgba(244,239,230,.2)"><summary>Type the address instead</summary>
-  <p class="tag" style="color:rgba(244,239,230,.7)">In the Hue app: Settings, then Bridges, then tap the Bridge, and copy its IP address.</p>
+ <details style="border-color:rgba(244,239,230,.2)" ${msg?'open':''}><summary>Type the address instead</summary>
+  <p class="tag" style="color:rgba(244,239,230,.7)">In the Hue app: Settings, then My Hue system (or Bridges), then tap your Bridge and find its IP address.</p>
   <div class="row"><input type="text" id="ip" placeholder="e.g. 192.168.1.20" inputmode="decimal" autocapitalize="off" value="${esc(C.ip||'')}"><button class="ghost" id="useip">Use this</button></div></details>
  <p class="err" id="em">${esc(msg||'')}</p>`)}
 function showTrust(msg){step='trust';
