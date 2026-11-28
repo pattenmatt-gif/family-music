@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Family Lights</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lights"><meta name="theme-color" content="#1b362e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+/*
+VOICE: quiet luxury, the Family Hub's light switches.
+IDEA: a brass switch plate for every room.
+COLOUR and TYPE: porcelain, bottle green, brass. Cormorant Garamond headings, Jost text.
+LAYOUT: green hero with "whole house" controls; room tiles below.
+*/
+:root{color-scheme:light;--bg:#f2eee8;--card:#fffdf9;--tx:#1d1c1a;--mu:#8a8378;--ac:#24463c;--on:#f7f2e8;--gold:#a88a55;--ln:#e5ded2;--bad:#b23a2a;--sh:0 1px 1px rgba(40,30,15,.04),0 12px 32px -8px rgba(40,30,15,.12);--hero:linear-gradient(160deg,#2b5246 0%,#1b362e 55%,#142921 100%)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121513;--card:#1b1f1c;--tx:#eee8dd;--mu:#9b968c;--ac:#c9ab74;--on:#16130d;--gold:#c9ab74;--ln:#2c312d;--sh:0 1px 1px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);--hero:linear-gradient(160deg,#22392f 0%,#17271f 60%,#111c17 100%)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.45 Jost,"Avenir Next",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:calc(24px + env(safe-area-inset-top,0px)) max(4vw,14px) calc(32px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 4px 18px;margin-bottom:20px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.kicker{font-size:15px;letter-spacing:.04em;color:var(--gold);font-weight:500}
+h1{font:500 clamp(34px,4.4vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;margin:4px 0 0}
+h2{font:600 24px/1.15 "Cormorant Garamond",Georgia,serif;margin:0}
+.hero{background:var(--hero);color:#f4efe6;padding:26px;border-radius:24px;box-shadow:var(--sh);margin-bottom:18px}
+.hero .kicker{color:#c9ab74}
+.hero .ttl{font:500 clamp(28px,3.4vw,40px)/1.08 "Cormorant Garamond",Georgia,serif;margin:4px 0 14px}
+.hero p{color:rgba(244,239,230,.78);margin:0 0 10px;max-width:60ch}
+.hero a{color:#e6cf9f}
+.hero ol{margin:6px 0 14px;padding-left:22px;color:rgba(244,239,230,.88)}.hero li{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:14px;border-top:3px solid transparent;transition:border-color .2s}
+.card.lit{border-top-color:var(--gold)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tag{font-size:13px;color:var(--mu)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit;font-size:16px;min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+input[type=text]{flex:1 1 160px}
+button,a.btn{background:var(--ac);color:var(--on);border:0;border-radius:999px;padding:10px 22px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a.btn{display:inline-flex;align-items:center;min-height:46px;text-decoration:none}
+.hero a.btn{background:#c9ab74;color:#16130d}
+.hero button{background:#c9ab74;color:#16130d}
+.hero button.ghost{background:transparent;color:#f4efe6;border:1px solid rgba(244,239,230,.35)}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* the switch */
+.sw{all:unset;cursor:pointer;width:72px;height:40px;border-radius:999px;background:var(--ln);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;background:#fffdf9;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true]::after{transform:translateX(32px)}
+.sw:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;padding:0;border:0;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--gold) var(--p,50%),var(--ln) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#fffdf9;border:1px solid var(--ln);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:8px 18px;font-size:16px;background:transparent;color:var(--tx);border:1px solid var(--ln)}
+.chips button:active{background:var(--gold);color:#16130d}
+.err{color:#f0b9a8}.card .err{color:var(--bad)}
+details{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}
+summary{cursor:pointer;font:600 19px/1.3 "Cormorant Garamond",serif;list-style:none}
+summary::-webkit-details-marker{display:none}
+@media(max-width:600px){.card,.hero{padding:18px;border-radius:20px}}
+</style></head><body><div class="wrap">
+<header class="mast"><div><div class="kicker">Family Hub</div><h1>Lights</h1></div><a class="tag" href="https://claude.ai/artifact/YJis9RZe33HEJU8zuijMHt">Back to the hub</a></header>
+<section class="hero" id="hero"></section>
+<div class="grid" id="rooms"></div>
+<details id="more" hidden><summary>Bridge settings</summary>
+ <p class="tag" id="binfo"></p>
+ <div class="row"><button class="ghost" id="forget">Disconnect this tablet</button></div>
+</details>
+</div>
+<script>
+{
+const KEY='familylights1',$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C={};try{C=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+const okIP=s=>/^(\d{1,3}\.){3}\d{1,3}$/.test(s)||/^[a-z0-9-]+\.local$/i.test(s);
+let G={},SC={},busy=0,timer=0,step='find';
+
+// --- talking to the bridge (Hue API v1, over https on the home network) ---
+async function hue(path,method='GET',body){
+ const r=await fetch(`https://${C.ip}/api${path}`,{method,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ const j=await r.json();
+ if(Array.isArray(j)&&j[0]&&j[0].error){const e=new Error(j[0].error.description);e.hue=j[0].error.type;throw e}
+ return j}
+const U=()=>'/'+encodeURIComponent(C.user);
+
+// --- setup screens ---
+function hero(html){$('hero').innerHTML=html}
+function showFind(msg){step='find';$('rooms').innerHTML='';$('more').hidden=true;
+ hero(`<div class="kicker">Set up</div><div class="ttl">Connect to your Hue Bridge</div>
+ <p>This tablet talks straight to the Bridge over your home Wi‑Fi, so it needs to be on the same network.</p>
+ <div class="row"><button id="find">Find my Bridge</button></div>
+ <details style="border-color:rgba(244,239,230,.2)"><summary>Type the address instead</summary>
+  <p class="tag" style="color:rgba(244,239,230,.7)">In the Hue app: Settings, then Bridges, then tap the Bridge, and copy its IP address.</p>
+  <div class="row"><input type="text" id="ip" placeholder="e.g. 192.168.1.20" inputmode="decimal" autocapitalize="off" value="${esc(C.ip||'')}"><button class="ghost" id="useip">Use this</button></div></details>
+ <p class="err" id="em">${esc(msg||'')}</p>`)}
+function showTrust(msg){step='trust';
+ hero(`<div class="kicker">Set up · step 2 of 3</div><div class="ttl">Let this tablet trust the Bridge</div>
+ <p>Your Bridge uses its own security certificate, so the browser asks once before it will talk to it.</p>
+ <ol><li>Tap <b>Open the Bridge</b>. A new tab says <i>This Connection Is Not Private</i>. That's expected for the Bridge.</li>
+ <li>On iPad: tap <b>Show Details</b>, then the small link <b>visit this website</b>, then <b>Visit Website</b>. (Chrome: <b>Advanced</b>, then <b>Proceed</b>.)</li>
+ <li>You'll see a short page of text from the Bridge. Close that tab, come back here and tap <b>I've done that</b>.</li></ol>
+ ${navigator.standalone?'<p><b>Tip:</b> do this setup in Safari itself, not from a Home Screen icon. Open this page in Safari, finish setup, then add it to the Home Screen.</p>':''}
+ <div class="row"><a class="btn" href="https://${esc(C.ip)}/api/config" target="_blank" rel="noopener">Open the Bridge</a><button class="ghost" id="chk">I've done that</button><button class="ghost" id="restart">Start over</button></div>
+ <p class="err" id="em">${esc(msg||'')}</p>`)}
+function showPair(msg){step='pair';
+ hero(`<div class="kicker">Set up · step 3 of 3</div><div class="ttl">Press the button on the Bridge</div>
+ <p>Press the big round button on top of the Hue Bridge, then tap <b>Connect</b> within 30 seconds.</p>
+ <div class="row"><button id="pair">Connect</button><button class="ghost" id="restart">Start over</button></div>
+ <p class="err" id="em">${esc(msg||'')}</p>`)}
+
+async function find(){$('em').textContent='Looking…';
+ try{const r=await fetch('https://discovery.meethue.com/',{cache:'no-store'});const j=await r.json();
+  if(Array.isArray(j)&&j[0]&&okIP(j[0].internalipaddress)){C.ip=j[0].internalipaddress;save();return probe()}
+  showFind("Couldn't find a Bridge automatically. Type its address below.")}
+ catch(e){showFind("Couldn't search for the Bridge from here. Type its address below.")}}
+async function probe(){ // can we reach https://ip ? (fails until the certificate is accepted)
+ try{const r=await fetch(`https://${C.ip}/api/config`,{cache:'no-store'});await r.json();C.user?start():showPair()}
+ catch(e){showTrust(step=='trust'?"Still can't reach the Bridge. Make sure you saw the page of text from the Bridge, and that this tablet is on your home Wi‑Fi.":'')}}
+async function pair(){$('em').textContent='Connecting…';
+ try{const j=await hue('','POST',{devicetype:'familyhub#lights'});const u=j[0]&&j[0].success&&j[0].success.username;
+  if(!u)throw new Error('No answer');C.user=u;save();start()}
+ catch(e){showPair(e.hue==101?"The Bridge didn't feel the button press. Press it, then tap Connect again.":"Couldn't connect: "+e.message)}}
+
+// --- the light switches ---
+const lit=g=>g.state&&(g.state.any_on||g.state.all_on);
+const pct=b=>Math.round((b||0)/254*100);
+function main(err){
+ const rooms=Object.entries(G).filter(([,g])=>g.type=='Room'||g.type=='Zone').sort((a,b)=>(a[1].type>b[1].type)-(a[1].type<b[1].type)||a[1].name.localeCompare(b[1].name));
+ const on=rooms.filter(([,g])=>g.type=='Room'&&lit(g)).length;
+ const h=new Date().getHours(),moods=h<11?['Morning','Bright','Concentrate']:h<18?['Bright','Concentrate','Read']:['Relax','Dimmed','Nightlight'];
+ hero(`<div class="kicker">Whole house</div><div class="ttl">${on?`${on} room${on>1?'s':''} lit`:'Everything is off'}</div>
+ <div class="row"><button id="alloff" ${on?'':'disabled'}>All off</button><button class="ghost" id="allon">All on</button>${moods.map(m=>`<button class="ghost" data-mood="${m}">${m}</button>`).join('')}</div>
+ <p class="err" id="em">${esc(err||'')}</p>`);
+ if(document.activeElement&&document.activeElement.type=='range')return; // don't yank a slider mid-drag
+ $('rooms').innerHTML=rooms.length?rooms.map(([id,g])=>{const o=lit(g),sc=Object.entries(SC).filter(([,s])=>s.group==id).sort((a,b)=>a[1].name.localeCompare(b[1].name)).slice(0,6);
+  return `<section class="card ${o?'lit':''}"><div class="top"><div><h2>${esc(g.name)}</h2><div class="tag">${g.type=='Zone'?'Zone · ':''}${o?pct(g.action.bri)+'%':'Off'} · ${g.lights.length} light${g.lights.length==1?'':'s'}</div></div>
+  <button class="sw" role="switch" aria-checked="${!!o}" aria-label="${esc(g.name)}" data-g="${id}"></button></div>
+  <input type="range" min="1" max="254" value="${g.action.bri||254}" style="--p:${pct(g.action.bri||254)}%" aria-label="${esc(g.name)} brightness" data-b="${id}">
+  ${sc.length?`<div class="chips">${sc.map(([sid,s])=>`<button data-s="${sid}" data-sg="${id}">${esc(s.name)}</button>`).join('')}</div>`:''}</section>`}).join(''):'<div class="tag">No rooms found on the Bridge. Add rooms in the Hue app and they will appear here.</div>';
+ $('more').hidden=false;$('binfo').textContent=`Connected to the Bridge at ${C.ip}.`}
+
+async function load(){if(busy)return;
+ try{const [g,s]=await Promise.all([hue(U()+'/groups'),hue(U()+'/scenes')]);G=g;SC=s;main()}
+ catch(e){if(e.hue==1){delete C.user;save();clearInterval(timer);showPair('This tablet was disconnected from the Bridge. Connect again.')}else main("Can't reach the Bridge right now. Is this tablet on your home Wi‑Fi?")}}
+async function act(gid,body){busy++;try{await hue(U()+`/groups/${gid}/action`,'PUT',body)}catch(e){main("That didn't work: "+e.message)}finally{busy--}setTimeout(load,350)}
+function start(){step='main';clearInterval(timer);load();timer=setInterval(()=>{if(!document.hidden)load()},5000)}
+
+// mood buttons: use the house-wide scene of that name if one exists, else a sensible preset
+const PRESET={Bright:{on:true,bri:254,ct:233},Concentrate:{on:true,bri:254,ct:233},Read:{on:true,bri:254,ct:346},Relax:{on:true,bri:144,ct:447},Dimmed:{on:true,bri:77,ct:447},Nightlight:{on:true,bri:1,ct:500},Morning:{on:true,bri:200,ct:300}};
+async function mood(m){const rooms=Object.entries(G).filter(([,g])=>g.type=='Room'&&lit(g));const targets=rooms.length?rooms:Object.entries(G).filter(([,g])=>g.type=='Room');
+ for(const [id] of targets){const s=Object.entries(SC).find(([,x])=>x.group==id&&x.name.toLowerCase()==m.toLowerCase());await act(id,s?{scene:s[0]}:PRESET[m])}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='find')find();else if(b.id=='useip'){const v=$('ip').value.trim();if(!okIP(v)){$('em').textContent='That doesn\'t look like an address. It should look like 192.168.1.20';return}C.ip=v;save();probe()}
+ else if(b.id=='chk')probe();else if(b.id=='restart'){C={};save();showFind()}
+ else if(b.id=='pair')pair();
+ else if(b.id=='forget'){if(confirmForget()){clearInterval(timer);C={};save();showFind()}}
+ else if(b.id=='alloff')act(0,{on:false});else if(b.id=='allon')act(0,{on:true});
+ else if(b.dataset.mood)mood(b.dataset.mood);
+ else if(b.dataset.g!=null){const g=G[b.dataset.g],o=!lit(g);b.setAttribute('aria-checked',o);act(b.dataset.g,{on:o})}
+ else if(b.dataset.s)act(b.dataset.sg,{scene:b.dataset.s})});
+let fc=0;function confirmForget(){if(++fc<2){$('forget').textContent='Tap again to disconnect';setTimeout(()=>{fc=0;const f=$('forget');if(f)f.textContent='Disconnect this tablet'},4000);return false}fc=0;return true}
+document.addEventListener('input',e=>{const r=e.target;if(r.type=='range')r.style.setProperty('--p',Math.round(r.value/254*100)+'%')});
+document.addEventListener('change',e=>{const r=e.target;if(r.dataset&&r.dataset.b!=null){act(r.dataset.b,{on:true,bri:+r.value});r.blur()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&step=='main')load()});
+
+if(C.ip&&C.user)start();else if(C.ip)probe();else showFind();
+}
+</script></body></html>
