@@ -52,7 +52,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{min-height:44px;padding:8px 18px;font-size:16px;background:transparent;color:var(--tx);border:1px solid var(--ln)}
 .chips button:active{background:var(--gold);color:#16130d}
-.err{color:#f0b9a8}.card .err{color:var(--bad)}
+.err{color:#f0b9a8}.okm{color:#c9ab74;font-size:18px;margin:10px 0 0}.card .err{color:var(--bad)}
 details{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}
 summary{cursor:pointer;font:600 19px/1.3 "Cormorant Garamond",serif;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -73,7 +73,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let C={};try{C=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
 const okIP=s=>/^(\d{1,3}\.){3}\d{1,3}$/.test(s)||/^[a-z0-9-]+\.local$/i.test(s);
-let G={},SC={},busy=0,timer=0,step='find';
+let G={},SC={},busy=0,timer=0,step='find',FLASH='',flT=0;
+// one-tap commands from the hub: lights.html#alloff, #allon, #relax, #bright, #dimmed, #nightlight, #read, #concentrate, #morning
+const CMDS={alloff:'All off',allon:'All on',bright:'Bright',concentrate:'Concentrate',read:'Read',relax:'Relax',dimmed:'Dimmed',nightlight:'Nightlight',morning:'Morning'};
+let PEND=null;
+function takeHash(){const h=location.hash.slice(1).toLowerCase();if(CMDS[h]){PEND=h;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+takeHash();
+addEventListener('hashchange',()=>{takeHash();if(PEND&&step=='main')load()});
 
 // --- talking to the bridge (Hue API v1, over https on the home network) ---
 async function hue(path,method='GET',body){
@@ -130,6 +136,7 @@ function main(err){
  const h=new Date().getHours(),moods=h<11?['Morning','Bright','Concentrate']:h<18?['Bright','Concentrate','Read']:['Relax','Dimmed','Nightlight'];
  hero(`<div class="kicker">Whole house</div><div class="ttl">${on?`${on} room${on>1?'s':''} lit`:'Everything is off'}</div>
  <div class="row"><button id="alloff" ${on?'':'disabled'}>All off</button><button class="ghost" id="allon">All on</button>${moods.map(m=>`<button class="ghost" data-mood="${m}">${m}</button>`).join('')}</div>
+${FLASH?`<p class="okm">${esc(FLASH)}</p>`:''}
  <p class="err" id="em">${esc(err||'')}</p>`);
  if(document.activeElement&&document.activeElement.type=='range')return; // don't yank a slider mid-drag
  $('rooms').innerHTML=rooms.length?rooms.map(([id,g])=>{const o=lit(g),sc=Object.entries(SC).filter(([,s])=>s.group==id).sort((a,b)=>a[1].name.localeCompare(b[1].name)).slice(0,6);
@@ -140,7 +147,7 @@ function main(err){
  $('more').hidden=false;$('binfo').textContent=`Connected to the Bridge at ${C.ip}.`}
 
 async function load(){if(busy)return;
- try{const [g,s]=await Promise.all([hue(U()+'/groups'),hue(U()+'/scenes')]);G=g;SC=s;main()}
+ try{const [g,s]=await Promise.all([hue(U()+'/groups'),hue(U()+'/scenes')]);G=g;SC=s;main();if(PEND){const c=PEND;PEND=null;runCmd(c)}}
  catch(e){if(e.hue==1){delete C.user;save();clearInterval(timer);showPair('This tablet was disconnected from the Bridge. Connect again.')}else main("Can't reach the Bridge right now. Is this tablet on your home Wi‑Fi?")}}
 async function act(gid,body){busy++;try{await hue(U()+`/groups/${gid}/action`,'PUT',body)}catch(e){main("That didn't work: "+e.message)}finally{busy--}setTimeout(load,350)}
 function start(){step='main';clearInterval(timer);load();timer=setInterval(()=>{if(!document.hidden)load()},5000)}
@@ -149,6 +156,9 @@ function start(){step='main';clearInterval(timer);load();timer=setInterval(()=>{
 const PRESET={Bright:{on:true,bri:254,ct:233},Concentrate:{on:true,bri:254,ct:233},Read:{on:true,bri:254,ct:346},Relax:{on:true,bri:144,ct:447},Dimmed:{on:true,bri:77,ct:447},Nightlight:{on:true,bri:1,ct:500},Morning:{on:true,bri:200,ct:300}};
 async function mood(m){const rooms=Object.entries(G).filter(([,g])=>g.type=='Room'&&lit(g));const targets=rooms.length?rooms:Object.entries(G).filter(([,g])=>g.type=='Room');
  for(const [id] of targets){const s=Object.entries(SC).find(([,x])=>x.group==id&&x.name.toLowerCase()==m.toLowerCase());await act(id,s?{scene:s[0]}:PRESET[m])}}
+
+async function runCmd(c){if(c=='alloff')await act(0,{on:false});else if(c=='allon')await act(0,{on:true});else await mood(CMDS[c]);
+ FLASH='Done: '+CMDS[c]+'. You can go back to the hub.';clearTimeout(flT);flT=setTimeout(()=>{FLASH='';if(step=='main')main()},8000);main()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='find')find();else if(b.id=='useip'){const v=$('ip').value.trim();if(!okIP(v)){$('em').textContent='That doesn\'t look like an address. It should look like 192.168.1.20';return}C.ip=v;save();probe()}
