@@ -352,9 +352,37 @@ body:has(#main.t-home){height:100vh;height:100dvh;overflow:hidden;display:flex;f
 #toast button{min-height:40px;color:var(--brass);border-color:rgba(223,189,110,.45)}
 @media(min-width:900px){#toast{bottom:32px}}
 @media(prefers-reduced-motion:reduce){.tpanel.up{animation:none}}
+
+/* Dec 2026: kid-friendly pictures, readable chore sheet, colour wheel, in-app Apple Music */
+.item.big{color:var(--tx);font:400 21px/1.3 "EB Garamond",Georgia,serif;text-align:left;gap:14px}
+.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.25em}
+.ci{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;flex:none;background:color-mix(in srgb,var(--frame) 20%,var(--card));color:var(--ac);font-size:22px}
+.item .ci{margin-right:2px}.item.done .ci{opacity:.55}
+.item.big .ci{width:52px;height:52px;font-size:28px;border-radius:14px}
+.lb .lic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;flex:none;font-size:28px;background:rgba(241,230,201,.1);color:var(--og)}
+.lb.rr{justify-content:flex-start}.lb.rr .tog{margin-left:auto}.lb.rr>span:nth-child(2){display:flex;flex-direction:column;min-width:0}
+.lb.rr.lit .lic{background:var(--brass);color:#1c160b;box-shadow:0 0 18px rgba(223,189,110,.55)}
+.lb.ha{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.lb.ha>span:last-child{display:flex;flex-direction:column}
+.lb.off .lic{background:rgba(28,22,11,.12);color:#1c160b}
+.nbbar .ghost,.nbbar .done{display:inline-flex;align-items:center;gap:8px}
+.nbbar .ic{font-size:22px}
+.nbbar .dot{width:40px;height:40px}
+.pw{display:inline-block;border-radius:50%;background:currentColor}
+.wheel{position:relative;width:44px;height:44px;border-radius:50%;flex:none;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 0 1.5px var(--frame);cursor:pointer;overflow:hidden}
+.wheel input{position:absolute;inset:-8px;width:60px;height:60px;opacity:0;cursor:pointer;border:0;padding:0}
+.wheel.on{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--brass)}
+#amp{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:15;width:min(430px,calc(100vw - 40px));display:none;flex-direction:column;background:var(--card);border:1.5px solid var(--frame);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+#amp.on{display:flex}
+#amp .ah{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;color:var(--tx);font:600 17px/1.2 "EB Garamond",Georgia,serif}
+#amp .ah b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#amp .ah button{min-height:40px;padding:6px 12px;font-size:15px}
+#amp iframe{display:block;width:100%;height:175px;border:0;background:transparent}
+#amp.full iframe{height:450px}
+#amp.pill{width:auto;max-width:min(360px,calc(100vw - 40px));border-radius:999px}#amp.pill iframe{height:0;visibility:hidden}
+@media(max-width:899px){#amp{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 </style></head><body>
 <button id="gear" onclick="go('set')" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><nav id="nav"></nav><div id="mp" style="display:none;margin-bottom:10px"></div><div id="main"></div>
-<div id="rv"></div><div id="sheet" class="ov"></div><div id="tmo" class="ov"></div><div id="nbo" class="nb"></div><div id="toast" role="status"></div><div id="lto" class="ov"></div><div id="mini"><button class="ghost" id="minil" onclick="go('music')"></button><button onclick="sndStop()">Stop</button></div><div id="ss" onclick="wake()"><img id="ssi"><b id="ssc"></b></div>
+<div id="rv"></div><div id="sheet" class="ov"></div><div id="tmo" class="ov"></div><div id="nbo" class="nb"></div><div id="toast" role="status"></div><div id="lto" class="ov"></div><div id="amp"></div><div id="mini"><button class="ghost" id="minil" onclick="go('music')"></button><button onclick="sndStop()">Stop</button></div><div id="ss" onclick="wake()"><img id="ssi"><b id="ssc"></b></div>
 <script>
 const K='familyhub2',TABS=[['home','🏠 Today'],['cal','📅 Calendar'],['chores','⭐ Chores'],['lists','🛒 Lists'],['meals','🍽 Meals'],['bud','💰 Budget'],['music','🎵 Music'],['lights','💡 Lights']];
 let S,tab='home',view='week',off=0,cl='Groceries',idleT,ssT;
@@ -366,6 +394,57 @@ if(S.cats.length==4&&S.cats.map(c=>c.name).join()=='Groceries,Dining,Fun,Gas'){c
 S.icals=S.icals||[];S.cds=S.cds||[];S.rewards=S.rewards||[];S.mrec=S.mrec||{};S.ing=S.ing||{};S.meals=S.meals||{};S.prices=S.prices||{};S.rl=S.rl||[];
 let hide=false;
 const $=i=>document.getElementById(i),esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const KI={
+bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+sofa:'<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/>',
+bed:'<path d="M3 6v14M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.6"/>',
+pot:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 10h2M20 10h2M9 7c0-1.2 1-1.3 1-2.5M14 7c0-1.2 1-1.3 1-2.5"/>',
+fork:'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 1.5-3 4.5-3 8h3"/>',
+tub:'<path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2"/>',
+desk:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+car:'<path d="M5 15l1.6-4.6A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.4L19 15"/><rect x="3" y="15" width="18" height="4" rx="1.2"/><path d="M6 19v2M18 19v2"/>',
+tree:'<path d="M12 22v-5M12 2l6 8h-3l4 6H5l4-6H6z"/>',
+door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="14.5" cy="12" r="1"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+washer:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 6.5h2"/>',
+stairs:'<path d="M3 20h5v-4h4v-4h4V8h5"/>',
+tv:'<rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M8 3l4 4 4-4"/>',
+gym:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
+house:'<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+sunlow:'<circle cx="12" cy="12" r="3.5"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/>',
+sunrise:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v5M9.5 6.5L12 4l2.5 2.5M4.5 12l1.5 1.5M19.5 12L18 13.5"/>',
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+book:'<path d="M12 6.5C10 5 7 4.5 4 5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v14"/>',
+target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+cup:'<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5v3M12.5 3.5v3"/>',
+power:'<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+spark:'<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 3v4M17 5h4"/>',
+leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>',
+heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+pen:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+eraser:'<path d="M8 20h12M5 15l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8z"/><path d="M9.5 10.5l5 5"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+dog:'<circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11c-3 0-6 4.5-6 7a2.5 2.5 0 0 0 3 2.4c1-.2 2-.6 3-.6s2 .4 3 .6a2.5 2.5 0 0 0 3-2.4c0-2.5-3-7-6-7z"/>',
+dish:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',
+bin:'<path d="M5 7h14l-1.5 13h-11zM3 7h18M9 4h6M10 11v5M14 11v5"/>',
+tooth:'<path d="M7 3c-2.5 0-4 2-3.5 5 .4 2.5 1.5 3.5 2 6 .6 3 1 7 2.5 7s1.5-5 4-5 2.5 5 4 5 1.9-4 2.5-7c.5-2.5 1.6-3.5 2-6 .5-3-1-5-3.5-5-2 0-3 1-5 1S9 3 7 3z"/>',
+toy:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="7.5" r="3.5"/><path d="M4 20l3.5-6 3.5 6z"/>',
+plant:'<path d="M7 14h10l-1.5 7h-7zM12 14V9M12 9c0-3-2-5-5-5 0 3 2 5 5 5zM12 9c0-3 2-5 5-5 0 3-2 5-5 5z"/>',
+shirt:'<path d="M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+broom:'<path d="M19 3l-7 9M9 11l5 4-3 6H4l1-5z"/><path d="M7 21l2-4M10 21l1.5-3"/>',
+cat:'<path d="M5 4l3 4h8l3-4v9a7 7 0 0 1-14 0z"/><circle cx="9.5" cy="12" r=".9"/><circle cx="14.5" cy="12" r=".9"/>',
+};
+const icon=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${KI[k]||KI.bulb}</svg>`;
+const pickIco=(s,L,d)=>{s=String(s||'').toLowerCase();for(const [re,k] of L)if(re.test(s))return k;return d};
+const ROOMI=[[/kid|child|nurser|play|baby/,'star'],[/living|lounge|family room|den\b/,'sofa'],[/bed|master|guest/,'bed'],[/kitchen/,'pot'],[/dining/,'fork'],[/bath|toilet|shower|powder/,'tub'],[/office|study|computer/,'desk'],[/garage|carport|driveway/,'car'],[/garden|yard|outdoor|patio|porch|terrace|deck|balcon|outside/,'tree'],[/front door|entry|entrance|hall|foyer|mudroom/,'door'],[/laundry|utility/,'washer'],[/stair|basement|attic|upstairs|downstairs/,'stairs'],[/tv|media|theat|recreation|game/,'tv'],[/gym|workout/,'gym']];
+const roomIco=g=>pickIco((g.name||'')+' '+(g.class||''),ROOMI,'bulb');
+const SCENEI=[[/night/,'moon'],[/morning|wake|sunrise|dawn/,'sunrise'],[/read/,'book'],[/concentrat|focus|work/,'target'],[/relax|cozy|cosy|chill|calm|tea/,'cup'],[/dim/,'sunlow'],[/bright|energ|day/,'sun'],[/sunset|dusk|evening|warm|honey|fire/,'sunrise'],[/spring|garden|forest|leaf|green|savan|tropic/,'leaf'],[/love|romant/,'heart'],[/off/,'power']];
+const sceneIco=n=>pickIco(n,SCENEI,'spark');
+const CHOREI=[[/dog|walk|puppy/,'dog'],[/cat|litter|fish|pet|feed/,'cat'],[/dish|plate|table|unload|load/,'dish'],[/trash|garbage|rubbish|recycl|bin/,'bin'],[/teeth|tooth|brush/,'tooth'],[/bed\b|make bed|bed/,'bed'],[/toy|tidy|pick up|clean up|room/,'toy'],[/plant|water|garden/,'plant'],[/laundry|clothes|fold|socks|dress/,'shirt'],[/sweep|vacuum|mop|dust|clean/,'broom'],[/homework|read|book|study/,'book'],[/bath|shower/,'tub'],[/cook|dinner|lunch|breakfast/,'pot']];
+const choreIco=n=>pickIco(n,CHOREI,'star');
+
 let dbd=null,last='',pt,pend=false;
 const wire=o=>{const{photos,...r}=o;return JSON.stringify(r)};
 const push=()=>{if(!dbd)return;clearTimeout(pt);pt=setTimeout(()=>{last=wire(S);dbd.set({json:last}).catch(()=>{})},400)};
@@ -424,7 +503,7 @@ function cal(){
  <div class="card row"><input id="pn" placeholder="Add family member"><input id="pcol" type="color" value="#c0462f" style="flex:0 0 50px;padding:2px"><button class="ghost" onclick="v('pn')&&add('people',{n:v('pn'),c:v('pcol')})">Add person</button></div>${cdCard()}`}
 function chores(){
  let h='<div class="grid">';
- S.people.forEach(p=>{const cs=S.chores.filter(c=>c.who==p.n);h+=`<div class="card" style="border-top:5px solid ${p.c}"><h2>${esc(p.n)} <span style="float:right;color:var(--tx)">⭐ ${S.stars[p.n]||0}</span></h2>${cs.map(c=>`<div class="item ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="t">${esc(c.name)}</span><button class="x tag" onclick="event.stopPropagation();S.chores=S.chores.filter(x=>x.id!=${c.id});save()">×</button></div>`).join('')||'<div class="tag">No chores</div>'}</div>`});
+ S.people.forEach(p=>{const cs=S.chores.filter(c=>c.who==p.n);h+=`<div class="card" style="border-top:5px solid ${p.c}"><h2>${esc(p.n)} <span style="float:right;color:var(--tx)">⭐ ${S.stars[p.n]||0}</span></h2>${cs.map(c=>`<div class="item ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="ci">${icon(choreIco(c.name))}</span><span class="t">${esc(c.name)}</span><button class="x tag" onclick="event.stopPropagation();S.chores=S.chores.filter(x=>x.id!=${c.id});save()">×</button></div>`).join('')||'<div class="tag">No chores</div>'}</div>`});
  return h+`</div><div class="card row"><input id="cn" placeholder="New chore"><select id="cw">${opts()}</select><button onclick="v('cn')&&add('chores',{id:nid(),name:v('cn'),who:v('cw'),done:false})">Add chore</button><button class="ghost" onclick="S.chores.forEach(c=>c.done=false);save()">Reset day</button><button class="ghost" onclick="if(confirm('Redeem and reset all stars?')){S.stars={};save()}">Redeem stars</button></div>${rewardsHtml()}`}
 function tg(i){const c=S.chores.find(x=>x.id==i);c.done=!c.done;S.stars[c.who]=Math.max(0,(S.stars[c.who]||0)+(c.done?1:-1));save()}
 function lists(){
@@ -496,14 +575,22 @@ const MROOM='https://pattenmatt-gif.github.io/family-music/';
 function mroom(){try{const j=JSON.stringify(S.music.filter(m=>mlink(m)).map(m=>({n:m.name,u:m.url,m:m.mood||''})));return MROOM+'#p='+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return MROOM}}
 function nowMood(){const h=new Date().getHours();return h>=5&&h<11?'Morning':h>=16&&h<20?'Dinner':h>=20||h<5?'Bedtime':'Anytime'}
 function mpick(){const nm=nowMood(),L=S.music.filter(m=>m.mood==nm),P=L.length?L:S.music;return{nm,hit:L.length>0,m:P.length?P[mpk%P.length]:null,n:P.length}}
+
+/* ---- Apple Music player inside the hub (Apple's own embed) ---- */
+let AMP=null,AMPS='';
+const embU=u=>{try{const x=new URL(u);if(x.hostname!='music.apple.com')return '';x.hostname='embed.music.apple.com';return x.href}catch(e){return ''}};
+function playM(id){const m=S.music.find(x=>x.id==id);if(!m||!embU(m.url))return;if(AMP==m.id){if(AMPS=='pill')AMPS='';ampU();return}AMP=m.id;AMPS='';const o=$('amp');
+ o.innerHTML=`<div class="ah"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO.music||KI.spark}</svg><b>${esc(m.name)}</b><button class="ghost" id="ampf" onclick="AMPS=AMPS=='full'?'':'full';ampU()"></button><button class="ghost" id="ampt" onclick="AMPS=AMPS=='pill'?'':'pill';ampU()"></button><button class="ghost" onclick="ampX()" aria-label="Close player">×</button></div><iframe allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" src="${esc(embU(m.url))}" title="Apple Music player"></iframe>`;ampU();render()}
+function ampX(){AMP=null;const o=$('amp');o.innerHTML='';o.className='';render()}
+function ampU(){const o=$('amp');if(!AMP){o.className='';return}o.className='on '+AMPS;const t=$('ampt'),f=$('ampf');if(t)t.textContent=AMPS=='pill'?'Show':'Hide';if(f){f.textContent=AMPS=='full'?'Less':'Songs';f.style.display=AMPS=='pill'?'none':''}}
 function music(){
  const p=mpick(),m=p.m,lbl={Morning:'For this morning',Dinner:'For dinner tonight',Bedtime:'For winding down',Anytime:'For this afternoon'}[p.nm],F=S.music.filter(x=>!mf||x.mood==mf);
- const hero=m?`<div class="card hero mhero">${cov(m)}<div><div class="kicker">${p.hit?lbl:'From your playlists'}</div><div class="ttl">${esc(m.name)}</div><div class="sub">${[mkind(m.url),m.mood].filter(Boolean).map(esc).join(' · ')||'Apple Music'}</div><div class="row" style="margin-top:18px">${mlink(m)?`<a class="btn" href="${esc(mlink(m))}" target="_blank" rel="noopener">Play in Apple Music ↗</a>`:''}<a class="btn alt" href="${esc(mroom())}" target="_blank" rel="noopener">Open music room ↗</a>${p.n>1?`<button class="ghost" onclick="mpk++;render()">Another one</button>`:''}</div></div></div>`
+ const hero=m?`<div class="card hero mhero">${cov(m)}<div><div class="kicker">${p.hit?lbl:'From your playlists'}</div><div class="ttl">${esc(m.name)}</div><div class="sub">${[mkind(m.url),m.mood].filter(Boolean).map(esc).join(' · ')||'Apple Music'}</div><div class="row" style="margin-top:18px">${embU(m.url)?`<button onclick="playM(${m.id})">${AMP==m.id?'Playing below':'Play here'}</button><a class="btn alt" href="${esc(mlink(m))}" target="_blank" rel="noopener">Open in Music app ↗</a>`:''}${p.n>1?`<button class="ghost" onclick="mpk++;render()">Another one</button>`:''}</div></div></div>`
  :`<div class="card hero mhero"><div class="cov" style="background:linear-gradient(150deg,#2b5246,#142921)"><span>♪</span></div><div><div class="kicker">Music</div><div class="ttl">Your family's playlists live here</div><div class="sub">Add a few from Apple Music below. Tag them Dinner or Bedtime and the right one shows up here at the right time of day.</div><div class="row" style="margin-top:18px"><a class="btn alt" href="${esc(mroom())}" target="_blank" rel="noopener">Open music room ↗</a></div></div></div>`;
  return hero+`<div class="grid" style="margin-top:16px">
  <div class="card mlib"><h2>Family playlists</h2>${S.music.length?`<div class="chips">${['',...MOODS].filter(x=>!x||S.music.some(m=>m.mood==x)).map(x=>`<button class="${mf==x?'':'ghost'}" onclick="mf='${x}';render()">${x||'All'}</button>`).join('')}</div>`:''}
- ${F.length?`<div class="tiles">${F.map(m=>`<div class="tile">${mlink(m)?`<a href="${esc(mlink(m))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">`:'<div>'}${cov(m)}<b>${esc(m.name)}</b><span class="tag">${[mkind(m.url),m.mood].filter(Boolean).map(esc).join(' · ')}</span>${mlink(m)?'</a>':'</div>'}<button class="x" aria-label="Remove ${esc(m.name)}" onclick="delM(${m.id})">×</button></div>`).join('')}</div>`:`<div class="tag" style="margin:0">${S.music.length?'Nothing tagged '+esc(mf)+' yet.':'No playlists yet. Add one on the right.'}</div>`}
- <div class="tag" style="margin:14px 0 0">Tap a cover to start it in the Music app. On a HomePod or speaker, AirPlay it from there.</div></div>
+ ${F.length?`<div class="tiles">${F.map(m=>`<div class="tile"><div role="button" tabindex="0" onclick="playM(${m.id})" style="cursor:pointer">${cov(m)}<b>${esc(m.name)}</b><span class="tag">${[mkind(m.url),m.mood].filter(Boolean).map(esc).join(' · ')}</span></div><button class="x" aria-label="Remove ${esc(m.name)}" onclick="delM(${m.id})">×</button></div>`).join('')}</div>`:`<div class="tag" style="margin:0">${S.music.length?'Nothing tagged '+esc(mf)+' yet.':'No playlists yet. Add one on the right.'}</div>`}
+ <div class="tag" style="margin:14px 0 0">Tap a cover to play it right here. Sign in to Apple Music inside the player once to hear full songs instead of previews. To play on a HomePod, use Open in Music app and AirPlay from there.</div></div>
  <div class="card"><h2>Add from Apple Music</h2><div class="tag" style="margin:0">In the Music app, open a playlist or album, tap <b>•••</b>, then <b>Share</b>, then <b>Copy Link</b>. Paste it here.</div>
  <div class="row"><input id="mu" placeholder="Apple Music link" inputmode="url" autocapitalize="off"></div>
  <div class="row"><input id="mn" placeholder="Name (optional)"><select id="mm"><option value="">No tag</option>${MOODS.map(x=>`<option>${x}</option>`).join('')}</select><button onclick="addM()">Add</button></div><div class="tag" id="mum" style="margin:6px 0 0">${esc(mmsg)}</div>
@@ -669,13 +756,13 @@ function home(){
  <section class="card c-chores"><div class="ch"><h2>Chores</h2><span class="tag">${S.chores.length?totD+' of '+S.chores.length+' done':'none set up'}</span></div><div class="rings">${P}</div>${cdh}</section>
  <div class="pin"><div class="slip" role="button" tabindex="0" onclick="openNB()"><span class="lab">The note</span>${okImg(NOTE.img)?`<img src="${NOTE.img}" alt="Family note">`:'<span class="nhint">Draw or write a note for everyone</span>'}<span class="go">→ Tap to ${NOTE.img?'open':'write'}</span></div>
  <div class="pol" role="button" tabindex="0" onclick="${pok?'showSS()':"go('set')"}"><div class="ph" ${pok?`style="background-image:url('${ph}')"`:''}>${pok?'':'<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="90" fill="#6e3f2b"/><circle cx="78" cy="32" r="13" fill="#f8efe0"/><path d="M10 90 44 42l30 48z" fill="#d9a77a"/><path d="M48 90 78 50l34 40z" fill="#efcfa7"/></svg>'}</div><b>${pok?'From our album':'Add family photos'}</b><small>${pok?'Tap for the slideshow':'In Settings, for the slideshow'}</small></div></div>
- <section class="card c-music"><div class="ch"><h2>Music</h2><span class="tag">${m&&mp.hit?ml:''}</span></div><div class="mrow">${m?cov(m):'<div class="cov disc"></div>'}<div><div class="mt">${m?esc(m.name):'Nothing playing'}</div><div class="tag" style="margin:0">${m?'Plays in Apple Music':'Add playlists in the Music tab'}</div></div>${m&&mlink(m)?`<a class="btn" href="${esc(mlink(m))}" target="_blank" rel="noopener">Play</a>`:''}</div>
- <div class="chips">${S.music.filter(x=>x!==m&&mlink(x)).slice(0,2).map(x=>`<a class="chip" href="${esc(mlink(x))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}<button class="chip" onclick="go('music')">More</button><button class="chip dash" onclick="${sndK?'sndStop()':"sndPlay('rain')"};render()">${sndK?'Stop sound':'Rain sounds'}</button></div></section>
+ <section class="card c-music"><div class="ch"><h2>Music</h2><span class="tag">${m&&mp.hit?ml:''}</span></div><div class="mrow">${m?cov(m):'<div class="cov disc"></div>'}<div><div class="mt">${m?esc(m.name):'Nothing playing'}</div><div class="tag" style="margin:0">${m?(AMP==m.id?'Playing now':'Tap play to start'):'Add playlists in the Music tab'}</div></div>${m&&embU(m.url)?`<button onclick="playM(${m.id})">Play</button>`:''}</div>
+ <div class="chips">${S.music.filter(x=>x!==m&&mlink(x)).slice(0,2).map(x=>`<button class="chip" onclick="playM(${x.id})">${esc(x.name)}</button>`).join('')}<button class="chip" onclick="go('music')">More</button><button class="chip dash" onclick="${sndK?'sndStop()':"sndPlay('rain')"};render()">${sndK?'Stop sound':'Rain sounds'}</button></div></section>
  <section class="card c-week"><div class="ch"><h2>This week</h2><span class="tag">${Gt.length} to buy</span></div><div class="glist" onclick="cl='Groceries';go('lists')">${Gt.slice(0,5).map(g=>`<span>${esc(g.name)}</span>`).join('')||'<em>Groceries all set</em>'}${Gt.length>5?`<em>+${Gt.length-5} more</em>`:''}</div><div class="bud" onclick="go('bud')">${cats.map(c=>`<div class="bl"><span>${esc(c.name)}</span><span>$${c.spent.toFixed(0)} of $${c.limit.toFixed(0)}</span></div><div class="bar"><i class="${c.spent>c.limit?'over':''}" style="width:${Math.min(100,c.spent/c.limit*100)}%"></i></div>`).join('')}</div></section>
  </div>`}
 function openSheet(i){sp=i;rSheet()}
 function rSheet(){const o=$('sheet'),p=S.people[sp];if(sp==null||!p){sp=null;o.className='ov';o.innerHTML='';return}const cs=S.chores.filter(c=>c.who==p.n);o.className='ov on';
- o.innerHTML=`<div class="card"><div class="ch">${av(p.n,p.c)}<h2 style="flex:1;margin:0 0 0 12px">${esc(p.n)}</h2><span class="coin"><i>★</i>${S.stars[p.n]||0}</span><button class="x" onclick="sp=null;rSheet()" aria-label="Close">×</button></div>${cs.map(c=>`<div class="item big ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="t">${esc(c.name)}</span></div>`).join('')||'<div class="tag" style="margin:0">No chores yet. Add them in the Chores tab.</div>'}<div class="row"><button class="ghost" onclick="sp=null;go('chores')">Rewards and editing</button></div></div>`;
+ o.innerHTML=`<div class="card"><div class="ch">${av(p.n,p.c)}<h2 style="flex:1;margin:0 0 0 12px">${esc(p.n)}</h2><span class="coin"><i>★</i>${S.stars[p.n]||0}</span><button class="x" onclick="sp=null;rSheet()" aria-label="Close">×</button></div>${cs.map(c=>`<div class="item big ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="ci">${icon(choreIco(c.name))}</span><span class="t">${esc(c.name)}</span></div>`).join('')||'<div class="tag" style="margin:0">No chores yet. Add them in the Chores tab.</div>'}<div class="row"><button class="ghost" onclick="sp=null;go('chores')">Rewards and editing</button></div></div>`;
  o.onclick=e=>{if(e.target===o){sp=null;rSheet()}}}
 const tLeft=x=>x.paused?x.left:Math.max(0,x.end-Date.now());
 const mmss=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
@@ -701,7 +788,7 @@ function buyR(id,i){const r=S.rewards.find(x=>x.id==id),p=S.people[i];if(!r||!p|
 function toast(h,u){const t=$('toast');undoF=u||null;t.innerHTML='<span>'+h+'</span>'+(u?'<button class="ghost" id="tundo">Undo</button>':'');t.className='on';const b=$('tundo');if(b)b.onclick=()=>{if(undoF)undoF();undoF=null;t.className=''};clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';undoF=null},6000)}
 let nbc,nbx,nbCol='#2b2219',nbW=5,nbErase=false,nbDirty=false,nbBlank=false,nbClr=0;
 const NBP='#fbf3cf';
-function openNB(){const o=$('nbo');o.className='nb on';o.innerHTML=`<div class="nbbar"><span class="lab">The note</span><div class="sw">${['#2b2219','#9b2c2c','#1d4a40','#2f5d9b','#b48f45'].map(c=>`<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Ink colour" onclick="nbCol='${c}';nbErase=false;nbTools()"></button>`).join('')}</div><div class="row" style="margin:0"><button class="ghost" id="nbw" onclick="nbW=nbW==3?5:nbW==5?10:3;nbTools()"></button><button class="ghost" id="nbe" onclick="nbErase=!nbErase;nbTools()">Eraser</button><button class="ghost" id="nbk" onclick="nbClear()">Clear</button><button class="done" onclick="closeNB()">Done</button></div></div><canvas id="nbc"></canvas>`;
+function openNB(){const o=$('nbo');o.className='nb on';o.innerHTML=`<div class="nbbar"><span class="lab">The note</span><div class="sw" id="nbsw"></div><div class="row" style="margin:0"><button class="ghost" id="nbw" onclick="nbW=nbW==3?5:nbW==5?10:3;nbTools()"></button><button class="ghost" id="nbe" onclick="nbErase=!nbErase;nbTools()">${icon('eraser')}Eraser</button><button class="ghost" id="nbk" onclick="nbClear()">${icon('trash')}<span>Clear</span></button><button class="done" onclick="closeNB()">${icon('check')}Done</button></div></div><canvas id="nbc"></canvas>`;
  nbc=$('nbc');const W=nbc.clientWidth,H=nbc.clientHeight,dp=Math.min(2,devicePixelRatio||1);nbc.width=W*dp;nbc.height=H*dp;nbx=nbc.getContext('2d');nbx.scale(dp,dp);nbx.fillStyle=NBP;nbx.fillRect(0,0,W,H);nbx.lineCap=nbx.lineJoin='round';
  nbDirty=false;nbBlank=!NOTE.img;
  if(okImg(NOTE.img)){const im=new Image();im.onload=()=>{const s=Math.min(W/im.width,H/im.height);nbx.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s)};im.src=NOTE.img}
@@ -710,8 +797,11 @@ function openNB(){const o=$('nbo');o.className='nb on';o.innerHTML=`<div class="
  nbc.onpointermove=e=>{if(!last)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(q=>{const pt=[q.offsetX,q.offsetY];nbLine(last,pt,q);last=pt})};
  nbc.onpointerup=nbc.onpointercancel=()=>{last=null}}
 function nbLine(a,b,q){nbx.strokeStyle=nbErase?NBP:nbCol;nbx.lineWidth=(nbErase?30:nbW)*(q.pointerType=='pen'&&q.pressure?.4+q.pressure*1.2:1);nbx.beginPath();nbx.moveTo(a[0],a[1]);nbx.lineTo(b[0],b[1]);nbx.stroke();nbDirty=true;if(!nbErase)nbBlank=false}
-function nbTools(){document.querySelectorAll('.nbbar .dot').forEach(b=>b.classList.toggle('on',!nbErase&&b.dataset.c==nbCol));$('nbe').classList.toggle('on',nbErase);$('nbw').textContent=nbW==3?'Thin pen':nbW==5?'Medium pen':'Thick pen'}
-function nbClear(){const k=$('nbk');if(nbClr&&Date.now()-nbClr<3000){nbx.fillStyle=NBP;nbx.fillRect(0,0,nbc.clientWidth,nbc.clientHeight);nbDirty=true;nbBlank=true;nbClr=0;k.textContent='Clear'}else{nbClr=Date.now();k.textContent='Tap again to clear'}}
+const NBC=['#2b2219','#9b2c2c','#1d4a40','#2f5d9b','#b48f45'];let NBX=[];try{NBX=JSON.parse(localStorage.getItem('familyhub_inks'))||[]}catch(e){}
+function nbSw(){const sw=$('nbsw');if(!sw)return;sw.innerHTML=[...NBC,...NBX].map(c=>`<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Ink colour" onclick="nbCol='${c}';nbErase=false;nbTools()"></button>`).join('')+`<label class="wheel" id="nbwh" aria-label="Pick any colour"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(nbCol)?nbCol:'#e0457b'}" oninput="nbPick(this.value,0)" onchange="nbPick(this.value,1)"></label>`}
+function nbPick(c,keep){if(!/^#[0-9a-f]{6}$/i.test(c))return;nbCol=c;nbErase=false;if(keep&&!NBC.includes(c)&&!NBX.includes(c)){NBX=[c,...NBX].slice(0,4);try{localStorage.setItem('familyhub_inks',JSON.stringify(NBX))}catch(e){}nbSw()}nbTools()}
+function nbTools(){if(!document.querySelector('#nbsw .dot'))nbSw();const wh=$('nbwh');if(wh)wh.classList.toggle('on',!nbErase&&![...NBC,...NBX].includes(nbCol));document.querySelectorAll('.nbbar .dot').forEach(b=>b.classList.toggle('on',!nbErase&&b.dataset.c==nbCol));$('nbe').classList.toggle('on',nbErase);$('nbw').innerHTML=`${icon('pen')}<span class="pw" style="width:${nbW+3}px;height:${nbW+3}px;color:${nbErase?'currentColor':nbCol}"></span>`+(nbW==3?'Thin':nbW==5?'Medium':'Thick')}
+function nbClear(){const k=$('nbk');if(nbClr&&Date.now()-nbClr<3000){nbx.fillStyle=NBP;nbx.fillRect(0,0,nbc.clientWidth,nbc.clientHeight);nbDirty=true;nbBlank=true;nbClr=0;k.lastChild.textContent='Clear'}else{nbClr=Date.now();k.lastChild.textContent='Tap again to clear'}}
 function closeNB(){if(nbDirty){let img='';if(!nbBlank){const w=nbc.clientWidth,h=nbc.clientHeight,s=Math.min(1,900/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(nbc,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7)}NOTE={img,at:Date.now()};try{localStorage.setItem('familyhub_note',JSON.stringify(NOTE))}catch(e){}if(dbn)dbn.set(NOTE).catch(()=>{})}$('nbo').className='nb';$('nbo').innerHTML='';render()}
 function ltBtns(){const h=new Date().getHours(),M=h<11?[['morning','Morning','Soft wake-up light'],['bright','Bright','Full brightness'],['concentrate','Concentrate','Cool, crisp light']]:h<18?[['bright','Bright','Full brightness'],['concentrate','Concentrate','Cool, crisp light'],['read','Read','Warm and bright']]:[['relax','Relax','Warm evening glow'],['dimmed','Dimmed','Low and cosy'],['nightlight','Nightlight','Just enough to see']];
  return `<div class="lgrid">${[['alloff','All off','Every light in the house'],['allon','All on','Back to how they were'],...M].map(([k,l,s])=>`<a class="${k=='alloff'?'off':''}" href="${LROOM}#${k}" target="_blank" rel="noopener" onclick="setTimeout(()=>{$('lto').className='ov'},300)">${l}<small>${s}</small></a>`).join('')}<a href="${LROOM}" target="_blank" rel="noopener">Every room ↗<small>Switches, brightness, scenes</small></a></div>`}
@@ -766,7 +856,7 @@ function openLT(){const o=$('lto');o.className='ov on';if(!BG&&!BERR&&!bT){bT=1;
  const rooms=BG?Object.entries(BG).filter(([,g])=>g.type=='Room').sort((a,b)=>a[1].name.localeCompare(b[1].name)):[];
  const msg=BERR=='setup'?'Lights aren\u2019t set up on this iPad yet. Open the Lights tab to connect your Hue Bridge.':BERR=='reach'?'Can\u2019t reach the Hue Bridge. Is this iPad on your home Wi\u2011Fi?':!BG?'Loading your rooms\u2026':`${rooms.filter(([,g])=>glit(g)).length} of ${rooms.length} rooms lit`;
  o.innerHTML=`<div class="tpanel"><div class="ch"><span class="lab">Lights</span><button class="x" onclick="$('lto').className='ov'" aria-label="Close">\u00d7</button></div><div class="tl">${esc(msg)}</div>
- <div class="lgrid"><button class="lb off" ${BG?'':'disabled'} onclick="bAct(0,{on:false})">All off<small>${BBUSY=='0'?'Sending\u2026':'Every light in the house'}</small></button><button class="lb" ${BG?'':'disabled'} onclick="bAct(0,{on:true})">All on<small>Every light in the house</small></button>${rooms.map(([id,g])=>{const on=glit(g);return `<button class="lb rr ${on?'lit':''}" onclick="bAct('${esc(id)}',{on:${!on}})" aria-pressed="${!!on}"><span>${esc(g.name)}<small>${BBUSY==id?'Sending\u2026':on?'On \u00b7 '+Math.round((g.action.bri||0)/2.54)+'%':'Off'}</small></span><span class="tog"></span></button>`}).join('')}</div>
+ <div class="lgrid"><button class="lb off ha" ${BG?'':'disabled'} onclick="bAct(0,{on:false})"><span class="lic">${icon('power')}</span><span>All off<small>${BBUSY=='0'?'Sending\u2026':'Every light in the house'}</small></span></button><button class="lb ha" ${BG?'':'disabled'} onclick="bAct(0,{on:true})"><span class="lic">${icon('house')}</span><span>All on<small>Every light in the house</small></span></button>${rooms.map(([id,g])=>{const on=glit(g);return `<button class="lb rr ${on?'lit':''}" onclick="bAct('${esc(id)}',{on:${!on}})" aria-pressed="${!!on}"><span class="lic">${icon(roomIco(g))}</span><span>${esc(g.name)}<small>${BBUSY==id?'Sending\u2026':on?'On \u00b7 '+Math.round((g.action.bri||0)/2.54)+'%':'Off'}</small></span><span class="tog"></span></button>`}).join('')}</div>
  <div class="row"><button class="ghost" onclick="$('lto').className='ov';go('lights')">Brightness and scenes</button></div></div>`;
  o.onclick=e=>{if(e.target===o)o.className='ov'}}
 function lights(){return `<iframe class="lframe" src="../lights.html?embed=1" title="Lights"></iframe>`}
