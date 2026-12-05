@@ -1,6 +1,6 @@
 // Family Hub: keep the app opening even when the Wi-Fi drops.
 // Pages and the lights page: network first, cached copy as a fallback. Fonts and icons: cache first.
-const C='familyhub-v2';
+const C='familyhub-v3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','../lights.html'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
