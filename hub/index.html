@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Family Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Hub"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f3b34">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap">
+<style>
+/*
+VOICE: a warm family command centre on the kitchen wall; calm, rich, a little storybook.
+IDEA: parchment cards in brass frames pinned to a deep bottle-green board.
+PICTURE: the Today board itself, one screen on a landscape iPad: today, chore rings, note and photo, music, this week.
+COLOUR and TYPE: bottle-green ground, cream parchment, brushed brass, one oxblood accent for Next up. Cormorant Garamond spaced capitals for labels, EB Garamond text.
+LAYOUT: no-scroll three-column board on a landscape iPad, two columns in portrait, one on phones; rail nav on wide, dock below.
+*/
+:root{color-scheme:light;--bg:#f2eee8;--card:#fffdf9;--tx:#1d1c1a;--mu:#8a8378;--ac:#24463c;--on:#f7f2e8;--gold:#a88a55;--ln:#e5ded2;--bad:#b23a2a;--sh:0 1px 1px rgba(40,30,15,.04),0 12px 32px -8px rgba(40,30,15,.12);--hero:linear-gradient(160deg,#2b5246 0%,#1b362e 55%,#142921 100%);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121513;--card:#1b1f1c;--tx:#eee8dd;--mu:#9b968c;--ac:#c9ab74;--on:#16130d;--gold:#c9ab74;--ln:#2c312d;--bad:#e8735c;--sh:0 1px 1px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);--hero:linear-gradient(160deg,#22392f 0%,#17271f 60%,#111c17 100%)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121513;--card:#1b1f1c;--tx:#eee8dd;--mu:#9b968c;--ac:#c9ab74;--on:#16130d;--gold:#c9ab74;--ln:#2c312d;--bad:#e8735c;--sh:0 1px 1px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);--hero:linear-gradient(160deg,#22392f 0%,#17271f 60%,#111c17 100%)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.45 Jost,"Avenir Next",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:24px 16px calc(96px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+#main,#mp{max-width:1400px;margin-left:auto;margin-right:auto}
+/* masthead */
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:4px 4px 22px;margin-bottom:22px;border-bottom:1px solid var(--ln)}
+.kicker{font-size:15px;letter-spacing:.04em;color:var(--gold);font-weight:500}
+.hello{font:500 clamp(34px,4.4vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;margin-top:4px;text-wrap:balance}
+.bigclock{font:300 clamp(56px,9vw,124px)/.9 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.02em;white-space:nowrap;color:var(--tx)}
+.bigclock small{font:400 .22em Jost,sans-serif;letter-spacing:.08em;color:var(--mu);margin-left:.3em}
+/* nav: dock on narrow, rail on wide */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--ln)}
+nav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:var(--mu);border:0;box-shadow:none;border-radius:14px;padding:6px 0;font-size:11px;font-weight:500;letter-spacing:.03em;min-height:52px}
+nav button svg,#gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac);background:none}
+nav button.on .e{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+nav .e{display:grid;place-items:center;width:46px;height:30px;border-radius:999px;transition:background .25s}
+nav .clock{display:none}
+#gear{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:6;width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--card);color:var(--mu);box-shadow:var(--sh)}
+@media(min-width:900px){
+body{padding:36px 44px 40px calc(140px + env(safe-area-inset-left,0px))}
+nav{top:0;right:auto;width:104px;flex-direction:column;justify-content:center;gap:8px;padding:24px 10px;border-top:0;border-right:1px solid var(--ln)}
+nav button{flex:none;font-size:12px;padding:8px 0;min-height:64px}
+nav .e{width:56px;height:38px}
+nav .clock{display:block;position:absolute;bottom:22px;left:0;right:0;text-align:center;color:var(--mu);font:500 20px/1.2 "Cormorant Garamond",serif;white-space:normal}
+#gear{top:calc(28px + env(safe-area-inset-top,0px));right:32px}
+}
+/* type */
+h2{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.005em;margin:0 0 12px;color:var(--tx);text-transform:none}
+b{font-weight:500}
+/* surfaces */
+.card{background:var(--card);border:0;border-radius:24px;padding:22px;box-shadow:var(--sh)}
+.card+.card,.card.row{margin-top:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grid>.card{margin-top:0}
+@media(min-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.t-home .grid>.hero{grid-row:span 2}.t-home .grid>.card:last-child{grid-column:1/-1}}
+@media(min-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.t-meals .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.t-home .grid>.card:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px 34px}
+.t-home .grid>.card:last-child h2{margin:0}
+.t-home .grid>.card:last-child .bl{gap:12px;font-size:17px}
+.t-chores .card{border-top-width:3px!important}
+.today{box-shadow:0 0 0 1.5px var(--gold),var(--sh)!important}
+.dim{opacity:.45}
+.hero{background:var(--hero);color:#f4efe6;padding:28px;position:relative;overflow:hidden;min-height:320px}
+.hero::after{content:"";position:absolute;inset:auto -20% -45% 30%;height:80%;background:radial-gradient(closest-side,rgba(201,171,116,.18),transparent);pointer-events:none}
+.hero h2{font-size:30px;color:#f4efe6}
+.hero h2+.ev,.hero h2+.tag{margin-top:4px}
+.hero .tag{color:rgba(244,239,230,.6)}
+.hero .ev{background:rgba(255,255,255,.07);color:#f4efe6;font-size:17px;padding:12px 14px;margin-top:8px}
+.hero .pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(244,239,230,.75)}
+.hero button.x{color:rgba(244,239,230,.6)}
+.hero h2[style]{margin-top:26px!important;padding-top:20px;border-top:1px solid rgba(244,239,230,.14);font-size:22px}
+/* calendar */
+.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.g7 .card{margin:0;min-height:150px;padding:14px;border-radius:18px}
+.g7 .card>b{font:600 18px/1.1 "Cormorant Garamond",serif;display:block;margin-bottom:6px}
+.g7.mo .card{min-height:110px;padding:10px}
+.g7.mo{gap:8px}
+.ev{font-size:14px;line-height:1.3;margin-top:6px;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--bg) 70%,var(--card));border-left:3px solid var(--ac);display:flex;justify-content:space-between;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
+.mo .ev{font-size:12px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mo .ev button{display:none}
+@media(max-width:700px){.g7.wk{grid-template-columns:minmax(0,1fr)}.g7.wk .card{min-height:0}.g7.mo{gap:3px}.g7.mo .card{min-height:56px;padding:4px;border-radius:10px}.mo .ev{font-size:10px;padding:1px 3px;margin-top:2px}.g7 .card>b{font-size:15px}}
+/* controls */
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+input,select,button,textarea{font:inherit;font-size:16px;min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);min-width:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input{flex:1 1 110px}
+input[type=color]{min-height:46px;border-radius:12px}
+input[type=file]{font-size:14px;padding:9px}
+textarea{width:100%;margin-top:8px;display:block}
+button{background:var(--ac);color:var(--on);border:0;border-radius:999px;padding:10px 22px;font-weight:500;letter-spacing:.02em;cursor:pointer;transition:transform .15s,opacity .15s}
+button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+button.x{background:none;color:var(--mu);padding:0 6px;min-height:28px;border:0;font-size:20px;line-height:1}
+.card.row>button.x{flex:none}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.item:last-of-type{border-bottom-color:transparent}
+.item.done span.t{text-decoration:line-through;text-decoration-color:var(--gold);color:var(--mu)}
+.box{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--gold);flex:none;display:grid;place-items:center;font-size:13px;color:var(--on);transition:background .2s}
+.done .box{background:var(--ac);border-color:var(--ac)}
+.tag{font-size:13px;color:var(--mu);margin-left:auto}
+.pill{font-size:12px;background:transparent;border:1px solid var(--ln);border-radius:999px;padding:2px 9px;color:var(--mu);margin-left:6px;white-space:nowrap}
+.bar{height:6px;background:color-mix(in srgb,var(--ln) 70%,var(--bg));border-radius:6px;overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 70%,var(--gold)))}
+.bar i.over{background:var(--bad)}
+.bl{display:flex;justify-content:space-between;font-size:15px}
+.bl span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.e{margin-right:4px}
+.hid{display:none}
+details>summary{cursor:pointer;font:600 20px/1.3 "Cormorant Garamond",Georgia,serif!important;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";float:right;color:var(--gold);font-family:Jost,sans-serif;font-weight:300}
+details[open]>summary::after{content:"−"}
+details.card{margin-top:14px}
+a{color:var(--ac)}
+/* music */
+.mhero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;min-height:0}
+.cov{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;display:grid;place-items:center;color:#f7f2e8;box-shadow:0 14px 30px -14px rgba(20,15,5,.55);isolation:isolate}
+.cov::before{content:"";position:absolute;inset:10%;border-radius:50%;border:1px solid rgba(255,255,255,.22);z-index:-1}
+.cov::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.22),transparent 55%);z-index:-1}
+.cov span{font:500 clamp(40px,5vw,64px)/1 "Cormorant Garamond",Georgia,serif}
+.mhero .cov{width:clamp(120px,18vw,190px)}
+.mhero .cov span{font-size:clamp(56px,7vw,90px)}
+.mhero .ttl{font:500 clamp(30px,3.8vw,46px)/1.05 "Cormorant Garamond",Georgia,serif;color:#f4efe6;text-wrap:balance;margin:6px 0 4px}
+.mhero .sub{color:rgba(244,239,230,.7);font-size:16px}
+.hero .kicker{color:#c9ab74}
+.hero button:not(.ghost):not(.x),.hero a.btn{background:#c9ab74;color:#16130d}
+.hero button.ghost{color:#f4efe6;border-color:rgba(244,239,230,.28)}
+.hero a.btn.alt{background:transparent;color:#f4efe6;border:1px solid rgba(244,239,230,.28)}
+a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border-radius:999px;background:var(--ac);color:var(--on);text-decoration:none;font-weight:500;letter-spacing:.02em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-top:14px}
+.tile{position:relative;color:inherit;text-decoration:none;display:block}
+.tile b{display:block;margin-top:8px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.tile .tag{display:block;margin:2px 0 0}
+.tile button.x{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.35);color:#fff;border-radius:50%;width:30px;height:30px;min-height:0;padding:0;font-size:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:6px 16px;font-size:15px}
+.snd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.snd button{min-height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.snd small{font-size:12px;opacity:.8;font-weight:400}
+input.vol{flex:1 1 140px;padding:0;border:0;background:none;accent-color:var(--gold);min-height:36px}
+.t-music .grid{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.t-music .grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.t-music .grid>.mlib{grid-row:span 2}}
+@media(max-width:600px){.mhero{grid-template-columns:minmax(0,1fr);gap:18px}.mhero .cov{width:120px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#mini{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:none;gap:6px;padding:6px;border-radius:999px;background:var(--card);box-shadow:var(--sh)}
+#mini button{min-height:40px;padding:6px 16px}
+@media(min-width:900px){#mini{bottom:24px;right:32px}}
+/* photos */
+.th{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.th div{position:relative}.th img{width:104px;height:104px;object-fit:cover;border-radius:14px;display:block}
+.th button{position:absolute;top:4px;right:4px;min-height:0;padding:0 8px;background:#000a;color:#fff}
+#ss{position:fixed;inset:0;background:#000;display:none;z-index:9;align-items:center;justify-content:center}
+#ss::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+#ss img{max-width:100%;max-height:100%;object-fit:contain}
+#ss b{position:absolute;z-index:1;left:48px;bottom:calc(40px + env(safe-area-inset-bottom,0px));color:#fff;font:300 clamp(64px,10vw,140px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em}
+/* recipe view */
+#rv{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(5vw,18px) 40px;display:none}
+#rv>*{max-width:900px;margin-left:auto;margin-right:auto}
+@media(max-width:600px){body{padding:72px 12px calc(92px + env(safe-area-inset-bottom,0px))}.card{padding:18px;border-radius:20px}.mast{flex-direction:column;align-items:flex-start}.bigclock{order:-1}#gear{top:calc(12px + env(safe-area-inset-top,0px));right:12px}nav button{font-size:10px}nav .e{width:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.g7 .card>b{font-size:19px!important}
+.g7.mo .card>b{font-size:17px!important}
+.t-cal>.row:first-child button{text-transform:capitalize}
+@media(min-width:900px){#main:not(.t-home){padding-top:64px}.mast{padding-right:76px}}
+@media(max-width:700px){.g7 .card>b{font-size:15px!important}}
+@media(min-width:601px) and (max-width:899px){.mast{padding-right:64px}#main:not(.t-home){padding-top:44px}}
+/* ---- Dec 2026 kitchen-wall refresh ---- */
+:root{color-scheme:light;--ground:#0f3b34;--ground2:#0a2b26;--og:#f1e6c9;--ogm:rgba(241,230,201,.66);--brass:#dfbd6e;--bg:#efe6cf;--card:#f8f1df;--tx:#2b2219;--mu:#7a6a52;--ac:#1d4a40;--on:#f7f0dc;--gold:#a8853f;--ln:#e3d6b9;--frame:#c4a159;--ox:#9b2c2c;--sh:0 2px 0 rgba(0,0,0,.1),0 20px 40px -16px rgba(0,0,0,.5)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ground:#0a2621;--ground2:#071c18;--bg:#1b2622;--card:#15201c;--tx:#ede1c6;--mu:#a6987d;--ac:#d4b26b;--on:#17120a;--gold:#d4b26b;--ln:#2a3832;--frame:#8d7340;--ox:#e58a7a}}
+:root[data-theme="dark"]{color-scheme:dark;--ground:#0a2621;--ground2:#071c18;--bg:#1b2622;--card:#15201c;--tx:#ede1c6;--mu:#a6987d;--ac:#d4b26b;--on:#17120a;--gold:#d4b26b;--ln:#2a3832;--frame:#8d7340;--ox:#e58a7a}
+body{background-color:var(--ground);background-image:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.05),transparent 60%),repeating-linear-gradient(45deg,transparent 0 46px,rgba(223,189,110,.05) 46px 47px),repeating-linear-gradient(-45deg,transparent 0 46px,rgba(223,189,110,.05) 46px 47px);font-family:"EB Garamond",Georgia,serif;font-size:17px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,button,textarea{font-family:"EB Garamond",Georgia,serif;font-size:17px}
+h2{font:700 16px/1.25 "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.lab{font:700 14px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.24em;text-transform:uppercase}
+.card{background:var(--card);border:1.5px solid var(--frame);border-radius:14px;box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6px color-mix(in srgb,var(--frame) 50%,transparent),var(--sh);padding:24px}
+.hero{border:1.5px solid var(--frame)}
+.today{background:color-mix(in srgb,var(--frame) 16%,var(--card))!important}
+button:disabled{opacity:.38;cursor:default}
+.ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.kicker{color:var(--brass)}
+.hello,.bigclock,#main>h2,#main>.hello{color:var(--og)}
+.bigclock small{color:var(--ogm)}
+.mast{border-bottom-color:rgba(223,189,110,.35)}
+#main>.row:not(.card) button.ghost{color:var(--og);border-color:rgba(241,230,201,.32)}
+#main>.row:not(.card) button:not(.ghost){background:var(--brass);color:#1c160b}
+nav{background:color-mix(in srgb,var(--ground2) 94%,transparent);border-color:rgba(223,189,110,.25)!important}
+nav button{color:var(--ogm)}
+nav button.on{color:var(--brass)}
+nav button.on .e{background:rgba(223,189,110,.14);box-shadow:inset 0 0 0 1px rgba(223,189,110,.45)}
+nav .clock{color:var(--ogm)}
+#gear{background:var(--ground2);color:var(--brass);box-shadow:inset 0 0 0 1.5px rgba(223,189,110,.5),var(--sh)}
+/* masthead */
+.t-home .mast{align-items:center;gap:clamp(12px,2vw,28px);padding:0 4px 16px;margin-bottom:18px}
+.brand{font:600 clamp(26px,3vw,42px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:var(--brass);white-space:nowrap}
+.brand small{display:block;font:500 14px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.3em;color:var(--ogm);margin-top:10px}
+.brand .dt{display:none}
+.mid{margin-right:auto}
+.tpill{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 24px 8px 14px;border-radius:999px;background:var(--ground2);color:var(--og);box-shadow:inset 0 0 0 1.5px var(--frame),0 6px 18px -8px rgba(0,0,0,.6);font:700 18px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.tpill .ic{width:28px;height:28px;stroke:var(--brass)}
+.tpill.run{background:var(--brass);color:#1c160b;letter-spacing:.06em;font-size:22px;font-variant-numeric:tabular-nums}
+.tpill.run .ic{stroke:#1c160b}
+.mid{display:flex;gap:12px;flex-wrap:nowrap}
+@media(max-width:1100px){.tpill.lp span{display:none}.tpill.lp{padding:8px 14px}}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.lgrid a{display:flex;flex-direction:column;justify-content:center;min-height:78px;padding:10px 18px;border-radius:16px;text-decoration:none;color:var(--og);box-shadow:inset 0 0 0 1.5px rgba(241,230,201,.3);font:600 24px/1.1 "Cormorant Garamond",Georgia,serif}
+.lgrid a small{font:400 14px "EB Garamond",serif;color:var(--ogm);margin-top:3px}
+.lgrid a.off{background:var(--brass);color:#1c160b;box-shadow:none}.lgrid a.off small{color:#3d3114}
+.hero .lgrid a{color:#f4efe6}
+.lb{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:78px;padding:10px 18px;border-radius:16px;background:none;color:var(--og);box-shadow:inset 0 0 0 1.5px rgba(241,230,201,.3);font:600 24px/1.1 "Cormorant Garamond",Georgia,serif;text-align:left;letter-spacing:0}
+.lb small{font:400 14px "EB Garamond",serif;color:var(--ogm);margin-top:3px;min-height:1em}
+.lb.off{background:var(--brass);color:#1c160b;box-shadow:none}
+.lb.rr .tog{width:54px;height:32px;border-radius:999px;background:rgba(241,230,201,.18);position:relative;flex:none}.lb.rr .tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--og);transition:transform .2s}.lb.rr.lit{box-shadow:inset 0 0 0 1.5px var(--brass)}.lb.rr.lit .tog{background:var(--brass)}.lb.rr.lit .tog::after{transform:translateX(22px);background:#1c160b}
+.lframe{display:block;width:100%;height:calc(100vh - 80px);height:calc(100dvh - 80px);border:0;border-radius:14px;background:transparent}
+@media(max-width:899px){.lframe{height:calc(100dvh - 190px)}}.lb.off small{color:#3d3114}
+.lb.rr{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;font-size:21px}
+.lb.rr>span:first-child{display:flex;flex-direction:column;min-width:0}
+.oo{display:flex;gap:6px;flex:none}.oo button{min-height:46px;padding:6px 16px;font-size:16px}
+.tpanel .oo button:not(.ghost){background:var(--brass);color:#1c160b}
+.lhero{min-height:0}.lhero .ttl{font:500 clamp(30px,3.8vw,46px)/1.05 "Cormorant Garamond",Georgia,serif;color:#f4efe6;margin:6px 0 4px}.lhero .sub{color:rgba(244,239,230,.75)}
+.hero .hmsg{color:var(--brass);align-self:center}
+.lrooms{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:16px}
+.lroom .bri{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.lroom .chip,.lroom .chips .chip{min-height:44px;padding:4px 14px;font-size:16px}
+.lroom.busy{opacity:.7}
+.lrooms>.card{margin:0!important}
+.card.hero{background:var(--hero);color:#f4efe6;box-shadow:inset 0 0 0 5px transparent,inset 0 0 0 6px rgba(223,189,110,.35),var(--sh)}
+.hmsg{color:var(--gold)!important;font-style:normal!important}
+a.btn.alt2{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+@media(min-width:700px){.hero .lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.when{font-size:clamp(18px,2vw,26px);color:var(--brass);white-space:nowrap;align-self:flex-end;padding-bottom:8px}
+.t-home .bigclock{font-size:clamp(56px,6.6vw,96px)}
+@media(max-width:1249px){.when{display:none}.brand small .dt{display:inline}.brand small .gr{display:none}}
+.rings{grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(86px,1fr))!important}
+.ring{width:clamp(72px,7vw,112px)!important}
+@media(max-width:600px){.t-home .mast{flex-direction:row;flex-wrap:wrap;align-items:center}.t-home .bigclock{order:0;font-size:52px}.mid{order:3;width:100%}}
+/* board */
+.board{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.board>*{margin:0!important}
+.board>.card{display:flex;flex-direction:column}
+.c-today{grid-area:today}.c-chores{grid-area:chores}.c-music{grid-area:music}.c-week{grid-area:week}
+@media(min-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"today pin" "chores chores" "music week"}}
+@media(min-width:1000px) and (min-height:640px) and (orientation:landscape){
+body:has(#main.t-home){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:22px}
+#main.t-home{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+.board{flex:1;min-height:0;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"today chores pin" "music chores week"}
+.board>.card{min-height:0;overflow:hidden}
+}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.ch h2{margin:0}
+.ch .tag{margin:0;font-style:italic;font-size:16px;white-space:nowrap}
+.rows{flex:1;min-height:0;overflow:hidden}
+.trow{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.4vw,18px);padding:10px 16px;margin:0 -16px;border-bottom:1px solid var(--ln)}
+.trow.next{background:color-mix(in srgb,var(--frame) 18%,var(--card));box-shadow:inset 4px 0 0 var(--ox)}
+.trow .tm{font:500 clamp(21px,2.2vw,30px)/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap;min-width:4.2em}
+.trow .tm small{font-size:.62em;letter-spacing:.06em}
+.av{--c:#888;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:600 20px/1 "Cormorant Garamond",Georgia,serif;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--c)}
+.trow .nm{font-size:clamp(18px,1.8vw,23px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx{display:block;font:700 12px/1.3 "Cormorant Garamond",Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ox)}
+.more{font-style:italic;color:var(--mu);padding:10px 0}
+.dinner{display:flex;align-items:center;gap:14px;border-top:1px solid var(--ln);padding-top:12px;margin-top:auto}
+.dinner .ic{width:34px;height:34px;flex:none}
+.dinner .dn{flex:1;font:600 clamp(19px,1.9vw,24px)/1.15 "Cormorant Garamond",Georgia,serif}
+.dinner small{display:block;font:400 15px "EB Garamond",serif;color:var(--mu)}
+.lnk{cursor:pointer}
+@media(max-width:1100px){.trow .av{width:36px;height:36px;font-size:17px}}
+/* chores rings */
+.pr>*{flex:none}
+.rings{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;align-content:start;padding-top:6px}
+.pr{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:var(--tx);border:0;border-radius:18px;padding:6px 4px;min-height:0}
+.ring{position:relative;display:block;width:clamp(80px,7.4vw,112px);aspect-ratio:1}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dasharray .5s}
+.ring .av{position:absolute;inset:13%;width:auto;height:auto;font-size:clamp(28px,2.8vw,38px);box-shadow:none}
+.cnt{position:relative;margin-top:-16px;background:var(--card);border:1.5px solid var(--frame);border-radius:8px;padding:0 9px;font-size:15px;color:var(--mu);white-space:nowrap}
+.pn{font:600 clamp(20px,2vw,26px)/1.1 "Cormorant Garamond",Georgia,serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coin{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(#f7df98,#e1bb5e);border:1.5px solid #b48f45;border-radius:999px;padding:2px 14px 2px 5px;font:700 20px/1.2 "Cormorant Garamond",Georgia,serif;color:#3a2a0e;white-space:nowrap}
+.coin i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fdeab0,#c39338);display:grid;place-items:center;font-style:normal;font-size:12px;color:#5a3f0f}
+.coin.sm{font-size:16px;padding:0 10px 0 4px}.coin.sm i{width:18px;height:18px;font-size:10px}
+.cd{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 0 0;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;color:var(--tx);min-height:0;font-size:18px;text-align:left}
+.cd .ic{width:30px;height:30px;flex:none;color:var(--gold)}
+.cd b{font:600 clamp(20px,2vw,28px)/1 "Cormorant Garamond",Georgia,serif;color:var(--gold);white-space:nowrap}
+.cd>span:not(.dots){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1250px){.cd .dots{display:none}}
+.t-home .mast{padding-right:72px}
+@media(max-width:600px){.t-home .mast{padding-right:56px}}
+.mt{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pin{padding:8px 14px 4px 6px}
+.dots{display:inline-flex;gap:5px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:5px;border:1.5px solid var(--gold)}
+.dots i.on{width:22px;background:var(--gold)}
+/* note + photo */
+.pin{grid-area:pin;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(12px,1.6vw,22px);align-items:stretch;padding:8px 6px 4px;min-height:260px}
+.slip,.pol{position:relative;border-radius:4px;color:#2b2219;cursor:pointer;box-shadow:var(--sh);display:flex;flex-direction:column;min-height:0}
+.slip{background:#fbf3cf;padding:26px 14px 12px;transform:rotate(-2.2deg);margin:12px 0 18px}
+.slip::before{content:"";position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe7ad,#b48a35 70%);box-shadow:0 3px 4px rgba(0,0,0,.35)}
+.slip .lab{text-align:center;padding-bottom:8px;border-bottom:1px solid #e3d29a}
+.slip img{flex:1;min-height:0;width:100%;object-fit:contain;margin:8px 0;border-radius:2px}
+.nhint{flex:1;display:grid;place-items:center;text-align:center;font-style:italic;color:#7a6a52;padding:10px 4px}
+.slip .go{color:#9b2c2c;font-size:17px;text-align:center;border-top:1px solid #e3d29a;padding-top:8px}
+.pol{background:#fdf9ee;padding:12px 12px 14px;transform:rotate(1.8deg);margin:4px 2px 10px}
+.pol .ph{flex:1;min-height:110px;background:#6e3f2b center/cover no-repeat;border-radius:2px;overflow:hidden}
+.pol .ph svg{width:100%;height:100%;display:block}
+.pol b{font:600 clamp(19px,1.8vw,24px)/1.15 "Cormorant Garamond",Georgia,serif;margin-top:10px}
+.pol small{color:#7a6a52;font-size:15px}
+/* music + week */
+.mrow{display:flex;align-items:center;gap:16px;margin:2px 0 14px}
+.mrow .cov{width:76px;flex:none;border-radius:50%}
+.mrow .cov span{font-size:30px}
+.cov.disc{background:radial-gradient(circle,var(--card) 0 11%,#9c9a8e 12% 58%,#b9b6a8 59%)}
+.mrow>div:nth-child(2){flex:1;min-width:0}
+.mt{font:600 clamp(22px,2.2vw,28px)/1.1 "Cormorant Garamond",Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow a.btn{flex:none}
+.chip{display:inline-flex;align-items:center;min-height:46px;padding:6px 18px;border-radius:999px;border:1.5px solid var(--frame);background:color-mix(in srgb,var(--frame) 14%,var(--card));color:var(--tx);text-decoration:none;font-size:17px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips .chip{min-height:46px;padding:6px 18px;font-size:17px}
+.chip.dash{border-style:dashed;background:none}
+.glist{display:flex;flex-wrap:wrap;gap:6px 8px;margin-bottom:14px;cursor:pointer}
+.glist span{padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--frame) 14%,var(--card));font-size:16px}
+.glist em{color:var(--mu);font-size:16px;align-self:center}
+.bud{cursor:pointer;margin-top:auto}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 20px 24px;background:rgba(4,18,15,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ov.on{display:flex}
+.ov>.card{width:min(560px,100%);max-height:86vh;overflow:auto}
+.ov .ch{align-items:center}
+.item.big{padding:16px 0;font-size:19px}.item.big .box{width:32px;height:32px}
+.tpanel{width:min(660px,100%);max-height:88vh;overflow:auto;background:var(--ground2);color:var(--og);border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--frame),var(--sh);padding:26px 28px}
+.tpanel .lab{color:var(--brass)}
+.tpanel .x{color:var(--ogm);font-size:30px}
+.tpanel .ghost{color:var(--og);border-color:rgba(241,230,201,.3)}
+.tpanel input{width:100%;margin:16px 0 12px;background:rgba(255,255,255,.06);color:var(--og);border-color:rgba(241,230,201,.25)}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pre button{min-height:64px;font-size:22px;border-radius:16px}
+.big{font:300 clamp(64px,11vw,120px)/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;text-align:center;color:var(--og)}
+.trun{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid rgba(241,230,201,.14)}
+.trun .big{font-size:clamp(48px,7vw,72px);text-align:left}
+.tl{color:var(--ogm);font-size:16px}
+.tpanel.up{text-align:center;animation:pulse 1.2s ease-in-out infinite alternate}
+.tpanel.up .big{font-size:clamp(40px,6vw,64px);margin:14px 0 22px}
+.tpanel.up button{background:var(--brass);color:#1c160b;min-height:60px;padding:10px 46px;font-size:20px}
+@keyframes pulse{to{box-shadow:inset 0 0 0 3px var(--brass),0 0 60px rgba(223,189,110,.35)}}
+.nb{position:fixed;inset:0;z-index:21;display:none;flex-direction:column;background:#fbf3cf}
+.nb.on{display:flex}
+.nbbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;background:var(--ground2);color:var(--og)}
+.nbbar .lab{color:var(--brass);margin-right:auto}
+.nbbar .ghost{color:var(--og);border-color:rgba(241,230,201,.3)}
+.nbbar .ghost.on{background:var(--brass);color:#1c160b}
+.nbbar .done{background:var(--brass);color:#1c160b}
+.sw{display:flex;gap:10px}
+.dot{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px var(--ground2),0 0 0 2px rgba(241,230,201,.25)}
+.dot.on{box-shadow:inset 0 0 0 3px var(--ground2),0 0 0 3px var(--brass)}
+#nbc{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--ln)}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:22;background:var(--ground2);color:var(--og);box-shadow:inset 0 0 0 1.5px var(--frame),var(--sh);border-radius:999px;padding:8px 10px 8px 22px;display:flex;align-items:center;gap:12px;transition:opacity .2s,transform .2s;font-size:17px;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{min-height:40px;color:var(--brass);border-color:rgba(223,189,110,.45)}
+@media(min-width:900px){#toast{bottom:32px}}
+@media(prefers-reduced-motion:reduce){.tpanel.up{animation:none}}
+</style></head><body>
+<button id="gear" onclick="go('set')" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><nav id="nav"></nav><div id="mp" style="display:none;margin-bottom:10px"></div><div id="main"></div>
+<div id="rv"></div><div id="sheet" class="ov"></div><div id="tmo" class="ov"></div><div id="nbo" class="nb"></div><div id="toast" role="status"></div><div id="lto" class="ov"></div><div id="mini"><button class="ghost" id="minil" onclick="go('music')"></button><button onclick="sndStop()">Stop</button></div><div id="ss" onclick="wake()"><img id="ssi"><b id="ssc"></b></div>
+<script>
+const K='familyhub2',TABS=[['home','🏠 Today'],['cal','📅 Calendar'],['chores','⭐ Chores'],['lists','🛒 Lists'],['meals','🍽 Meals'],['bud','💰 Budget'],['music','🎵 Music'],['lights','💡 Lights']];
+let S,tab='home',view='week',off=0,cl='Groceries',idleT,ssT;
+const def=()=>({n:100,people:[{n:'Mom',c:'#2f7d6d'},{n:'Dad',c:'#3b6fb6'},{n:'Kid',c:'#b0802a'}],events:[],chores:[],stars:{},lists:{Groceries:[],'To-do':[]},meals:{},ing:{},cats:[{name:'Groceries',limit:600,spent:0},{name:'Dining out',limit:200,spent:0},{name:'Misc',limit:200,spent:0}],photos:[]});
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S){S=def();try{const o=JSON.parse(localStorage.getItem('familyhub1'));if(o){S.events=o.events||[];S.lists.Groceries=o.gro||[];S.cats=o.cats||S.cats;S.chores=(o.chores||[]).map(c=>({...c,who:S.people[0].n}))}}catch(e){}}
+S.recipes=S.recipes||[];S.music=S.music||[];
+if(S.cats.length==4&&S.cats.map(c=>c.name).join()=='Groceries,Dining,Fun,Gas'){const c=S.cats;S.cats=[{name:'Groceries',limit:c[0].limit,spent:c[0].spent},{name:'Dining out',limit:c[1].limit,spent:c[1].spent},{name:'Misc',limit:c[2].limit+c[3].limit,spent:c[2].spent+c[3].spent}]}
+S.icals=S.icals||[];S.cds=S.cds||[];S.rewards=S.rewards||[];S.mrec=S.mrec||{};S.ing=S.ing||{};S.meals=S.meals||{};S.prices=S.prices||{};S.rl=S.rl||[];
+let hide=false;
+const $=i=>document.getElementById(i),esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+let dbd=null,last='',pt,pend=false;
+const wire=o=>{const{photos,...r}=o;return JSON.stringify(r)};
+const push=()=>{if(!dbd)return;clearTimeout(pt);pt=setTimeout(()=>{last=wire(S);dbd.set({json:last}).catch(()=>{})},400)};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Storage is full. Remove some photos.')}push();render()};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nid=()=>++S.n,pc=n=>(S.people.find(p=>p.n==n)||{c:'#888'}).c;
+const v=i=>$(i).value.trim();
+const opts=()=>S.people.map(p=>`<option>${esc(p.n)}</option>`).join('');
+const add=(k,o)=>{S[k].push(o);save()};
+const go=t=>{tab=t;render()};
+let AP={events:[]},APM={};const APC='#d62828';
+try{AP=JSON.parse(localStorage.getItem('familyhub_ap'))||AP}catch(e){}
+function apIdx(){APM={};(Array.isArray(AP.events)?AP.events:[]).forEach(e=>{if(!e)return;let k,tm='';if(e.s){const d=new Date(e.s);if(isNaN(d))return;k=iso(d);tm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}else k=/^\d{4}-\d\d-\d\d$/.test(e.d)?e.d:'';if(!k)return;(APM[k]=APM[k]||[]).push({time:tm,title:String(e.t||''),cal:String(e.c||'')})})}
+apIdx();
+function evs(k){return S.events.filter(e=>e.date===k).map(e=>({...e,own:1})).concat(APM[k]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(e=>e.own?`<div class="ev" style="border-left-color:${pc(e.who)}"><span>${e.time?e.time+' ':''}${esc(e.title)}${e.who?' · '+esc(e.who):''}</span><button class="x" onclick="S.events=S.events.filter(x=>x.id!=${e.id});save()">×</button></div>`:`<div class="ev" style="border-left-color:${APC}"><span>${e.time?e.time+' ':''}${esc(e.title)}${e.cal?`<span class="pill">${esc(e.cal)}</span>`:''}</span></div>`).join('')}
+function apCard(){const n=(AP.events||[]).length,up=AP.updated?new Date(AP.updated):null,errs=Array.isArray(AP.errors)?AP.errors:[];
+ const st=!S.icals.length?'Not connected yet. Follow the steps below.':up&&!isNaN(up)?`Last updated ${up.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})} · ${n} upcoming events`:'Link saved. Events will appear after the next update (every few hours).';
+ return `<div class="card" style="margin-top:10px"><h2>Apple Calendar</h2><div class="tag" style="margin:0">${esc(st)}</div>${errs.length?`<div class="tag" style="margin:4px 0 0;color:var(--bad)">One link could not be read. Check that Public Calendar is still on.</div>`:''}
+ ${S.icals.map((u,i)=>`<div class="item" style="cursor:default"><span class="t">📅 Calendar link ${i+1} <span class="tag">…${esc(u.slice(-6))}</span></span><button class="x" onclick="S.icals.splice(${i},1);save()">×</button></div>`).join('')}
+ <div class="row"><input id="icl" placeholder="Paste the iCloud calendar link" inputmode="url" autocapitalize="off"><button onclick="addIcal()">Add</button></div><div class="tag" id="icm" style="margin:4px 0 0"></div>
+ <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">How to get the link (1 minute, on iPhone)</summary><ol style="padding-left:20px;margin:8px 0 0;font-size:14px;line-height:1.5"><li>Open the <b>Calendar</b> app and tap <b>Calendars</b> at the bottom.</li><li>Tap the <b>ⓘ</b> next to the calendar you want on the hub.</li><li>Scroll down, turn on <b>Public Calendar</b>, then tap <b>Share Link…</b> and <b>Copy</b>.</li><li>Come back here, paste it in the box above, and tap <b>Add</b>.</li><li>Repeat for any other calendars (each person's, school, sports).</li></ol><p style="font-size:14px;margin:8px 0 0">Apple events show with a red edge and the calendar's name. They are read-only here, so add or change them in the Calendar app. The hub picks up changes every few hours. Anyone with a public link can view that calendar, so only share it with people you trust.</p></details></div>`}
+function addIcal(){const u=v('icl').replace(/^webcals?:\/\//i,'https://');if(!/^https:\/\/[a-z0-9-]+\.icloud\.com\/published\//i.test(u)){$('icm').textContent='That does not look like an iCloud calendar link. It should start with webcal://p…icloud.com/published/';return}if(S.icals.includes(u)){$('icm').textContent='That calendar is already added.';return}S.icals.push(u);save()}
+function helpOld(){const now=new Date(),t=iso(now),tm=t,gr='',ms=[],need=0,todo=[],dn=0,cats=[],G=[];
+ return `<header class="mast"><div><div class="kicker">${gr}</div><div class="hello">${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="bigclock" id="hc"></div></header>
+ <div class="grid">
+ <div class="card hero"><h2>Today</h2>${evs(t)||'<div class="tag">Nothing on the calendar</div>'}<h2 style="margin-top:14px">Tomorrow</h2>${evs(tm)||'<div class="tag">Nothing yet</div>'}</div>
+ <div class="card"><h2>Meals today</h2>${ms.length?ms.map(m=>`<div style="padding:3px 0"><span class="tag" style="margin:0">${m.l}</span><div style="font-size:18px;font-weight:600${m.rc?';cursor:pointer;color:var(--ac)':''}"${m.rc?` onclick="openR(${m.rc.id})"`:''}>${m.e} ${esc(m.n)}${m.rc?' ›':''}</div>${m.rc&&m.rc.url?`<a href="${esc(m.rc.url)}" target="_blank" rel="noopener" style="color:var(--ac)">Open recipe</a>`:''}</div>`).join('')+`<div class="tag" style="margin-top:6px">${need?need+' ingredient'+(need>1?'s':'')+' still to get':'Everything checked off'}</div>`:`<div class="tag">Nothing planned</div><div class="row"><button class="ghost" onclick="go('meals')">Plan meals</button></div>`}</div>
+ <div class="card"><h2>Chores <span style="float:right">${dn}/${S.chores.length}</span></h2>${S.chores.map(c=>`<div class="item ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="t">${esc(c.name)}</span><span class="tag" style="color:${pc(c.who)}">${esc(c.who)}</span></div>`).join('')||'<div class="tag">No chores set up</div>'}</div>
+ <div class="card"><h2 onclick="cl='Groceries';go('lists')" style="cursor:pointer">Groceries · ${todo.length} to get ›</h2>${todo.slice(0,6).map(g=>`<div class="item" style="cursor:default"><span class="t">${esc(g.name)}</span>${(g.tags||[]).slice(0,1).map(x=>`<span class="pill">🍽 ${esc(x)}</span>`).join('')}</div>`).join('')||'<div class="tag">All set</div>'}${todo.length>6?`<div class="tag" style="margin-top:6px">+${todo.length-6} more</div>`:''}</div>
+ <div class="card"><h2 onclick="go('bud')" style="cursor:pointer">Budget ›</h2>${cats.map(c=>`<div class="bl"><span>${esc(c.name)}</span><span>$${c.spent.toFixed(0)} / $${c.limit.toFixed(0)}</span></div><div class="bar"><i class="${c.spent>c.limit?'over':''}" style="width:${Math.min(100,c.spent/c.limit*100)}%"></i></div>`).join('')}</div>
+ <div class="card"><h2>Stars</h2>${S.people.map(p=>`<div class="bl" style="padding:3px 0"><span style="color:${p.c}">● ${esc(p.n)}</span><span>⭐ ${S.stars[p.n]||0}</span></div>`).join('')}</div>
+</div>
+ <details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">How to use Family Hub</summary>
+ <div style="font-size:14px;line-height:1.5;margin-top:8px">
+ <p><b>Install it.</b> On iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen. It will open full screen like an app.</p>
+ <p><b>📅 Calendar.</b> Switch between day, week, and month. Add events at the bottom and pick who they're for. Add family members (with a color) just below the event form. Tap × on an event to delete it. To show your Apple Calendar here too, open ⚙️ Settings and follow the Apple Calendar steps.</p>
+ <p><b>⭐ Chores.</b> Add chores for each person. Tap one to complete it and earn a star. Use "Reset day" each morning and "Redeem stars" when rewards are cashed in.</p>
+ <p><b>🛒 Lists.</b> Groceries and To-do come built in, and you can add your own lists. Tap an item to check it off. "Hide checked" shows only what's left, and "Merge duplicates" combines similar items. Items with a saved price show it, and Groceries shows an estimated total.</p>
+ <p><b>🍽 Meals.</b> Save recipes in the Recipe box by typing them in or pasting recipe text and tapping Import. Pick breakfast, lunch, and dinner for each day, then tap "Add this week's meals to grocery list." Amounts are combined and rounded up to what you'd actually buy, like a half gallon instead of a quarter cup. Items are tagged with the dinner they're for. Before shopping, open Lists and check off anything you already have. Tap a meal on the Today screen, or a name in the Recipe box, to open its recipe card with ingredients and instructions.</p>
+ <p><b>💰 Budget.</b> Choose a category, enter an amount, and tap Spend, or tap Scan receipt to photograph or upload one. Item prices on scanned receipts are saved so Lists can show an estimated grocery total. Receipts and spends are also logged so Household Finance can import them. "New month" resets the totals. Categories start as Groceries, Dining out, and Misc. You can add more.</p>
+ <p><b>🎵 Music.</b> Save your family's Apple Music playlists as covers and tag them (Dinner, Bedtime, Car and so on). The top of the tab suggests one for the time of day. Tap a cover or Play to start it in the Music app. Sleep and focus sounds (rain, ocean, white noise) play right inside the hub, with a sleep timer, and keep going when you switch tabs.</p>
+ <p><b>💡 Lights.</b> Every Philips Hue room with a live on/off switch, brightness and its scenes, plus All off. It talks straight to your Hue Bridge over your home Wi‑Fi, free and unlimited. The first time, it walks you through connecting to the Bridge.</p>
+ <p><b>⚙️ Settings.</b> Tap the gear at the top right to add or rename family members, change budget categories and limits, and upload screensaver photos. After 2 minutes idle the photos play as a slideshow with the clock. Tap to wake it.</p>
+ <p><b>Today screen.</b> Made for an iPad on the wall. Turn it sideways and everything fits on one screen. Tap someone's ring to tick off their chores, tap Timer for kitchen timers that chime, tap the note to draw or write for everyone with a finger or Apple Pencil, and tap the photo for the slideshow. Countdowns you add in Calendar rotate under the chores.</p>
+ <p><b>Lights button.</b> The bulb button next to Timer on the Today screen opens live switches for every room, plus All off and All on.</p>
+ <p><b>Reward shop.</b> In Chores, add rewards with a star price. Tap a name to spend that person's stars. There's an Undo if you tap the wrong one.</p>
+ <p><b>Good to know.</b> Calendar, chores, lists, meals, and budget sync between everyone who has this page open with edit access. Photos stay on each device. If sync is unavailable, everything is saved in this browser only.</p>
+ </div></details>`}
+const mealsHtml=k=>[['b','🥞'],['l','🥪'],['','🍽']].map(([f,e])=>S.meals[k+f]?`<div class="ev">${e} ${esc(S.meals[k+f])}</div>`:'').join('');
+function cal(){
+ const now=new Date(),t=iso(now);let h=`<div class="row" style="margin:0 0 8px">${['day','week','month'].map(x=>`<button class="${view==x?'':'ghost'}" onclick="view='${x}';off=0;render()">${x}</button>`).join('')}<button class="ghost" onclick="off--;render()">‹</button><button class="ghost" onclick="off=0;render()">Today</button><button class="ghost" onclick="off++;render()">›</button></div>`;
+ if(view=='day'){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off);h+=`<div class="card ${iso(d)==t?'today':''}"><h2>${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</h2>${evs(iso(d))||'<div class="tag">Nothing planned</div>'}${mealsHtml(iso(d))}</div>`}
+ else if(view=='week'){h+='<div class="g7 wk">';for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+off*7),k=iso(d);h+=`<div class="card ${k==t?'today':''}"><b style="font-size:13px">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b>${evs(k)}${mealsHtml(k)}</div>`}h+='</div>'}
+ else{const f=new Date(now.getFullYear(),now.getMonth()+off,1),dm=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();h+=`<h2>${f.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><div class="g7 mo">`;for(let i=0;i<f.getDay();i++)h+='<div></div>';for(let d=1;d<=dm;d++){const k=iso(new Date(f.getFullYear(),f.getMonth(),d));h+=`<div class="card ${k==t?'today':''}"><b style="font-size:13px">${d}</b>${evs(k)}</div>`}h+='</div>'}
+ return h+`<div class="card row"><input id="et" placeholder="New event"><input id="ed" type="date" value="${t}"><input id="etm" type="time"><select id="ew"><option value="">Everyone</option>${opts()}</select><button onclick="v('et')&&v('ed')&&add('events',{id:nid(),title:v('et'),date:v('ed'),time:v('etm'),who:v('ew')})">Add</button></div>
+ <div class="card row"><input id="pn" placeholder="Add family member"><input id="pcol" type="color" value="#c0462f" style="flex:0 0 50px;padding:2px"><button class="ghost" onclick="v('pn')&&add('people',{n:v('pn'),c:v('pcol')})">Add person</button></div>${cdCard()}`}
+function chores(){
+ let h='<div class="grid">';
+ S.people.forEach(p=>{const cs=S.chores.filter(c=>c.who==p.n);h+=`<div class="card" style="border-top:5px solid ${p.c}"><h2>${esc(p.n)} <span style="float:right;color:var(--tx)">⭐ ${S.stars[p.n]||0}</span></h2>${cs.map(c=>`<div class="item ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="t">${esc(c.name)}</span><button class="x tag" onclick="event.stopPropagation();S.chores=S.chores.filter(x=>x.id!=${c.id});save()">×</button></div>`).join('')||'<div class="tag">No chores</div>'}</div>`});
+ return h+`</div><div class="card row"><input id="cn" placeholder="New chore"><select id="cw">${opts()}</select><button onclick="v('cn')&&add('chores',{id:nid(),name:v('cn'),who:v('cw'),done:false})">Add chore</button><button class="ghost" onclick="S.chores.forEach(c=>c.done=false);save()">Reset day</button><button class="ghost" onclick="if(confirm('Redeem and reset all stars?')){S.stars={};save()}">Redeem stars</button></div>${rewardsHtml()}`}
+function tg(i){const c=S.chores.find(x=>x.id==i);c.done=!c.done;S.stars[c.who]=Math.max(0,(S.stars[c.who]||0)+(c.done?1:-1));save()}
+function lists(){
+ const ks=Object.keys(S.lists);if(!S.lists[cl])cl=ks[0];
+ return `<div class="row" style="margin:0 0 8px">${ks.map((k,i)=>`<button class="${k==cl?'':'ghost'}" onclick="cl=Object.keys(S.lists)[${i}];render()">${esc(k)}</button>`).join('')}</div><div class="card"><div class="tag" style="margin:0 0 4px">Tap to check off what you already have or have bought. <a href="#" onclick="hide=!hide;render();return false" style="color:var(--ac)">${hide?'Show':'Hide'} checked</a></div>${est()}${S.lists[cl].map((g,i)=>`<div class="item ${g.done?'done':''} ${hide&&g.done?'hid':''}" onclick="S.lists[cl][${i}].done=!S.lists[cl][${i}].done;save()"><div class="box">${g.done?'✓':''}</div><span class="t">${esc(g.name)}</span>${cl=='Groceries'&&pr(g.name)?`<span class="pill">$${lp(pr(g.name)).toFixed(2)} ${tr(pr(g.name))}</span>`:''}${(g.tags||[]).map(t=>`<span class="pill">🍽 ${esc(t)}</span>`).join('')}</div>`).join('')||'<div class="tag">Empty</div>'}
+ <div class="row"><input id="gn" placeholder="Add item" onkeydown="if(event.key=='Enter')addG()"><button onclick="addG()">Add</button><button class="ghost" onclick="S.lists[cl]=S.lists[cl].filter(g=>!g.done);save()">Clear checked</button><button class="ghost" onclick="mergeG()">Merge duplicates</button></div></div>
+ <div class="card row"><input id="nl" placeholder="New list (Packing, Gifts...)"><button class="ghost" onclick="v('nl')&&(S.lists[v('nl')]=[],cl=v('nl'),save())">Add list</button></div>`}
+function addG(){v('gn')&&(S.lists[cl].push({name:v('gn'),done:false}),save(),$('gn').focus())}
+function meals(){
+ const now=new Date();
+ let h=`<div class="card" style="margin-bottom:10px"><h2>Recipe box</h2>
+ <textarea id="rt" rows="3" placeholder="Paste a recipe copied from any website, then tap Import"></textarea>
+ <div class="row"><button class="ghost" onclick="imp()" id="impb">✨ Import from pasted text</button></div>
+ <div class="row"><input id="rn" placeholder="Recipe name"><input id="ru" placeholder="Link (optional)"></div>
+ <textarea id="ri" rows="4" placeholder="Ingredients, one per line"></textarea>
+ <textarea id="rsi" rows="4" placeholder="Instructions, one step per line (optional)"></textarea>
+ <div class="row"><button onclick="saveR()">Save recipe</button></div>
+ ${S.recipes.map(r=>`<div class="item" style="cursor:default"><span class="t" style="cursor:pointer;color:var(--ac)" onclick="openR(${r.id})">${esc(r.name)}</span><span class="tag">${r.ing.length} items</span>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:none">🔗</a>`:''}<button class="x" onclick="S.recipes=S.recipes.filter(x=>x.id!=${r.id});save()">×</button></div>`).join('')}</div>
+ <div class="row" style="margin:0 0 10px"><button id="wkb" onclick="weekG()">🛒 Add this week's meals to grocery list</button></div><div class="grid">`;
+ const slot=(k,f,l)=>{const kk=k+f,rid=S.mrec[kk];return `<div style="margin-top:12px"><b style="font-size:13px">${l}</b><select style="width:100%;margin-top:4px" onchange="setM('${kk}',this.value)"><option value="">Pick a recipe…</option>${S.recipes.map(r=>`<option value="${r.id}" ${rid==r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><input style="width:100%;margin-top:6px" placeholder="…or type a meal" value="${rid?'':esc(S.meals[kk]||'')}" onchange="S.mrec['${kk}']='';S.meals['${kk}']=this.value.trim();save()"><input style="width:100%;margin-top:6px" placeholder="Extra items, comma separated" value="${esc(S.ing[kk]||'')}" onchange="S.ing['${kk}']=this.value;save()"></div>`};
+ for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=iso(d);
+  h+=`<div class="card"><h2>${d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</h2>${slot(k,'b','Breakfast')}${slot(k,'l','Lunch')}${slot(k,'','Dinner')}</div>`}
+ return h+'</div>'}
+function setM(k,id){const r=S.recipes.find(x=>x.id==id);S.mrec[k]=id;S.meals[k]=r?r.name:'';save()}
+function saveR(){const n=v('rn'),ing=$('ri').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!n||!ing.length){alert('Add a name and at least one ingredient');return}S.recipes.push({id:nid(),name:n,url:v('ru'),ing,steps:$('rsi').value.split('\n').map(x=>x.trim()).filter(Boolean)});save()}
+function parseR(t){
+ const L=t.split('\n').map(x=>x.trim()).filter(Boolean),clean=x=>x.replace(/^[•\-*☐□▢◦\s]+/,'').trim();
+ let i=L.findIndex(x=>/^ingredients?\b/i.test(x)),ing=[];
+ if(i>=0){for(let j=i+1;j<L.length;j++){if(/^(instructions?|directions?|method|steps?|preparation|notes?)\b/i.test(L[j]))break;ing.push(clean(L[j]))}}
+ else ing=L.filter(x=>/^[•\-*☐□▢]?\s*[\d¼½¾⅓⅔]/.test(x)).map(clean);
+ const nm=(L.find(x=>x.length<80&&!/^ingredients?/i.test(x))||'').replace(/\brecipe\b/i,'').trim();
+ const j=L.findIndex(x=>/^(instructions?|directions?|method|steps?|preparation)\b/i.test(x)),st=[];if(j>=0)for(let q=j+1;q<L.length;q++){if(/^notes?\b/i.test(L[q]))break;st.push(L[q].replace(/^\d+[.)]\s*/,''))}
+ return{name:nm,ingredients:ing.filter(x=>x.length<120),steps:st}}
+async function imp(){
+ const t=$('rt').value.trim();if(!t)return;
+ const b=$('impb');b.textContent='Reading recipe…';let r=null,mode='';
+ try{const sm=window.claude&&claude.use?await claude.use('sample'):null;
+  if(sm){r=await sm.json('Extract the recipe from the text below. Return ONLY JSON: {"name": string, "ingredients": [string], "steps": [string]}. Steps are the cooking instructions in order, one short step per item, no numbering. Each ingredient is a short grocery-list line with the amount if given (e.g. "chicken thighs, 2 lb"). Skip water, and skip salt and pepper unless they are a main ingredient.\n\nTEXT:\n'+t.slice(0,12000),{cache:false})}}catch(e){r=null}
+ if(!r||!r.ingredients){r=parseR(t);mode=' (basic mode, double-check)'}
+ if(!r.ingredients.length){b.textContent='✨ Import from pasted text';alert('Could not find ingredients. Make sure you copied the ingredient list too.');return}
+ $('rn').value=r.name||'';$('ri').value=r.ingredients.join('\n');$('rsi').value=(r.steps||[]).join('\n');$('rt').value='';b.textContent='Imported'+mode+'. Check below, then save'}
+function key(n){let k=n.toLowerCase().replace(/\(.*?\)/g,'').replace(/,.*$/,'').replace(/[\d¼½¾⅓⅔\/.\-]+/g,' ').replace(/\b(cups?|tbsp|tablespoons?|tsp|teaspoons?|oz|ounces?|lbs?|pounds?|g|kg|ml|l|cloves?|cans?|pinch|large|small|medium|fresh|chopped|diced|minced|sliced|whole|ground|of|a|the)\b/g,' ').replace(/\s+/g,' ').trim().replace(/oes$/,'o').replace(/s$/,'');return k||n.toLowerCase()}
+function mergeG(){const G=S.lists[cl],out=[];let m=0;G.forEach(g=>{const ex=out.find(o=>key(o.name)==key(g.name));if(ex){m++;ex.done=ex.done&&g.done;ex.tags=[...new Set([...(ex.tags||[]),...(g.tags||[])])]}else out.push({...g})});S.lists[cl]=out;alert(m?'Merged '+m+' duplicate items':'No duplicates found');save()}
+async function weekG(){
+ const now=new Date(),G=S.lists.Groceries,L=[];
+ for(let i=0;i<7;i++){const k0=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+  ['b','l',''].forEach(f=>{const k=k0+f,tag=S.meals[k];if(!tag)return;
+   const r=S.recipes.find(x=>x.id==S.mrec[k]);
+   [...(r?r.ing:[]),...(S.ing[k]||'').split(',')].map(x=>x.trim()).filter(Boolean).forEach(t=>L.push({id:L.length,t,d:tag}))})}
+ if(!L.length){alert('Pick some meals first');return}
+ const b=$('wkb'),bt=b.textContent;b.textContent='Working out what to buy…';let out=null;
+ try{const sm=await claude.use('sample');if(sm)out=await sm.json('Below are recipe ingredient lines for the week, each with an id. Produce a US grocery shopping list. Combine lines that are the same product (adding up the amounts), then round each up to what a shopper would really buy in a normal package size, e.g. "1/4 cup orange juice" becomes "Orange juice, 1 half gallon", "2 tbsp soy sauce" becomes "Soy sauce, 1 bottle", "3 chicken thighs" becomes "Chicken thighs, about 1.5 lb". Keep produce and meat in counts or pounds. Skip water. Return ONLY a JSON array of {"name": string, "ids": [numbers of the lines it covers]}. Every id should appear in exactly one entry.\n\nLINES:\n'+JSON.stringify(L.map(x=>({id:x.id,item:x.t}))),{cache:false})}catch(e){out=null}
+ b.textContent=bt;let items=[];const ok=Array.isArray(out);
+ if(ok){const seen=new Set();out.forEach(o=>{const ids=(o&&o.ids||[]).map(Number).filter(i=>L[i]);if(!o||!o.name||!ids.length)return;ids.forEach(i=>seen.add(i));items.push({n:String(o.name),tags:[...new Set(ids.map(i=>L[i].d))]})});L.forEach(x=>{if(!seen.has(x.id))items.push({n:x.t,tags:[x.d]})})}
+ else items=L.map(x=>({n:x.t,tags:[x.d]}));
+ items.forEach(it=>{const ex=G.find(g=>key(g.name)==key(it.n));if(ex){ex.tags=ex.tags||[];it.tags.forEach(t=>{if(!ex.tags.includes(t))ex.tags.push(t)})}else G.push({name:it.n,done:false,tags:it.tags})});
+ alert('Added '+items.length+' items to Groceries'+(ok?', combined and rounded up to shoppable sizes':'')+'. Open Lists and check off what you already have.');cl='Groceries';tab='lists';save()}
+function bud(){
+ return rcard()+`<div class="card">${S.cats.map(c=>`<div class="bl"><span>${esc(c.name)}</span><span>$${c.spent.toFixed(0)} / $${c.limit.toFixed(0)}</span></div><div class="bar"><i class="${c.spent>c.limit?'over':''}" style="width:${Math.min(100,c.spent/c.limit*100)}%"></i></div>`).join('')}
+ <div class="row"><select id="bc">${S.cats.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><input id="ba" type="number" inputmode="decimal" placeholder="$"><button onclick="spendM()">Spend</button></div>
+ <div class="row"><input id="nc" placeholder="New category"><input id="nlm" type="number" inputmode="decimal" placeholder="Limit"><button class="ghost" onclick="v('nc')&&parseFloat($('nlm').value)&&add('cats',{name:v('nc'),limit:parseFloat($('nlm').value),spent:0})">+</button><button class="ghost" onclick="S.cats.forEach(c=>c.spent=0);save()">New month</button></div></div>`+xcard()+ptrack()}
+const MOODS=['Morning','Dinner','Bedtime','Car','Party','Anytime'],CV=[['#2b5246','#142921'],['#a88a55','#5e4a2a'],['#3f4f63','#1d2632'],['#7a4b3a','#3a2219'],['#5d6b4f','#2a3323'],['#4a3d5c','#221b2c']];
+let mf='',mpk=0,mmsg='';
+const hsh=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const cov=m=>{const c=CV[hsh(m.name)%CV.length];return `<div class="cov" style="background:linear-gradient(150deg,${c[0]},${c[1]})"><span>${esc((m.name.trim()[0]||'♪').toUpperCase())}</span></div>`};
+const mkind=u=>{try{const s=new URL(u).pathname.split('/');return({playlist:'Playlist',album:'Album',song:'Song',artist:'Artist',station:'Station','music-video':'Video'})[s.find(x=>/^(playlist|album|song|artist|station|music-video)$/.test(x))]||''}catch(e){return''}};
+const mlink=m=>/^https:\/\/music\.apple\.com\//.test(m.url)?m.url:'';
+const MROOM='https://pattenmatt-gif.github.io/family-music/';
+function mroom(){try{const j=JSON.stringify(S.music.filter(m=>mlink(m)).map(m=>({n:m.name,u:m.url,m:m.mood||''})));return MROOM+'#p='+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return MROOM}}
+function nowMood(){const h=new Date().getHours();return h>=5&&h<11?'Morning':h>=16&&h<20?'Dinner':h>=20||h<5?'Bedtime':'Anytime'}
+function mpick(){const nm=nowMood(),L=S.music.filter(m=>m.mood==nm),P=L.length?L:S.music;return{nm,hit:L.length>0,m:P.length?P[mpk%P.length]:null,n:P.length}}
+function music(){
+ const p=mpick(),m=p.m,lbl={Morning:'For this morning',Dinner:'For dinner tonight',Bedtime:'For winding down',Anytime:'For this afternoon'}[p.nm],F=S.music.filter(x=>!mf||x.mood==mf);
+ const hero=m?`<div class="card hero mhero">${cov(m)}<div><div class="kicker">${p.hit?lbl:'From your playlists'}</div><div class="ttl">${esc(m.name)}</div><div class="sub">${[mkind(m.url),m.mood].filter(Boolean).map(esc).join(' · ')||'Apple Music'}</div><div class="row" style="margin-top:18px">${mlink(m)?`<a class="btn" href="${esc(mlink(m))}" target="_blank" rel="noopener">Play in Apple Music ↗</a>`:''}<a class="btn alt" href="${esc(mroom())}" target="_blank" rel="noopener">Open music room ↗</a>${p.n>1?`<button class="ghost" onclick="mpk++;render()">Another one</button>`:''}</div></div></div>`
+ :`<div class="card hero mhero"><div class="cov" style="background:linear-gradient(150deg,#2b5246,#142921)"><span>♪</span></div><div><div class="kicker">Music</div><div class="ttl">Your family's playlists live here</div><div class="sub">Add a few from Apple Music below. Tag them Dinner or Bedtime and the right one shows up here at the right time of day.</div><div class="row" style="margin-top:18px"><a class="btn alt" href="${esc(mroom())}" target="_blank" rel="noopener">Open music room ↗</a></div></div></div>`;
+ return hero+`<div class="grid" style="margin-top:16px">
+ <div class="card mlib"><h2>Family playlists</h2>${S.music.length?`<div class="chips">${['',...MOODS].filter(x=>!x||S.music.some(m=>m.mood==x)).map(x=>`<button class="${mf==x?'':'ghost'}" onclick="mf='${x}';render()">${x||'All'}</button>`).join('')}</div>`:''}
+ ${F.length?`<div class="tiles">${F.map(m=>`<div class="tile">${mlink(m)?`<a href="${esc(mlink(m))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">`:'<div>'}${cov(m)}<b>${esc(m.name)}</b><span class="tag">${[mkind(m.url),m.mood].filter(Boolean).map(esc).join(' · ')}</span>${mlink(m)?'</a>':'</div>'}<button class="x" aria-label="Remove ${esc(m.name)}" onclick="delM(${m.id})">×</button></div>`).join('')}</div>`:`<div class="tag" style="margin:0">${S.music.length?'Nothing tagged '+esc(mf)+' yet.':'No playlists yet. Add one on the right.'}</div>`}
+ <div class="tag" style="margin:14px 0 0">Tap a cover to start it in the Music app. On a HomePod or speaker, AirPlay it from there.</div></div>
+ <div class="card"><h2>Add from Apple Music</h2><div class="tag" style="margin:0">In the Music app, open a playlist or album, tap <b>•••</b>, then <b>Share</b>, then <b>Copy Link</b>. Paste it here.</div>
+ <div class="row"><input id="mu" placeholder="Apple Music link" inputmode="url" autocapitalize="off"></div>
+ <div class="row"><input id="mn" placeholder="Name (optional)"><select id="mm"><option value="">No tag</option>${MOODS.map(x=>`<option>${x}</option>`).join('')}</select><button onclick="addM()">Add</button></div><div class="tag" id="mum" style="margin:6px 0 0">${esc(mmsg)}</div>
+ <form class="row" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--ln)" onsubmit="event.preventDefault();findM()"><input id="mq" placeholder="Search Apple Music" enterkeyhint="search"><button class="ghost">Search</button></form><div class="tag" id="mql" style="margin:6px 0 0"></div></div>
+ <div class="card" id="sndc">${sndHtml()}</div></div>`}
+function findM(){const q=v('mq');if(!q)return;$('mql').innerHTML=`<a href="https://music.apple.com/search?term=${encodeURIComponent(q)}" target="_blank" rel="noopener">Open “${esc(q)}” in Apple Music ↗</a>`}
+function addM(){mmsg='';let u;try{u=new URL(v('mu'))}catch(e){$('mum').textContent='Paste the link you copied from Apple Music.';return}
+ if(u.protocol!='https:'||u.hostname!='music.apple.com'){$('mum').textContent='That does not look like an Apple Music link. It should start with https://music.apple.com';return}
+ if(S.music.some(m=>m.url==u.toString())){$('mum').textContent='That one is already here.';return}
+ const seg=u.pathname.split('/').filter(Boolean),nm=v('mn')||(seg[2]||'Playlist').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+ S.music.push({id:nid(),name:nm,url:u.toString(),mood:v('mm')});mmsg='Added '+nm+'.';save()}
+function delM(id){S.music=S.music.filter(m=>m.id!=id);save()}
+const SOUNDS=[['rain','Rain'],['ocean','Ocean waves'],['white','White noise'],['brown','Deep hum']];
+let AC=null,snd=null,sndK='',sndMin=0,sndEnd=0,sndT=null,vol=.5;const BUF={};
+function noiseBuf(k){const n=AC.sampleRate*6,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(k=='white')d[i]=w*.3;else{l=(l+.02*w)/1.02;d[i]=l*3.5}}if(k!='white'){const s=d[0],e=d[n-1];for(let i=0;i<n;i++)d[i]-=(e-s)*i/(n-1)}}return b}
+function sndHtml(){return `<h2>Sleep and focus sounds</h2><div class="tag" style="margin:0">These play right here, made by the hub itself. Nothing to set up.</div><div class="snd">${SOUNDS.map(([k,l])=>`<button class="${sndK==k?'':'ghost'}" aria-pressed="${sndK==k}" onclick="sndPlay('${k}')">${l}${sndK==k?'<small>Playing · tap to stop</small>':''}</button>`).join('')}</div>
+ <div class="row"><span class="tag" style="margin:0">Volume</span><input class="vol" type="range" min="0" max="1" step="0.05" value="${vol}" oninput="setVol(this.value)" aria-label="Volume"></div>
+ <div class="row"><span class="tag" style="margin:0">Sleep timer</span>${[0,15,30,60].map(m=>`<button class="${sndMin==m?'':'ghost'}" style="min-height:40px;padding:6px 14px" onclick="setTimer(${m})">${m?m+' min':'Off'}</button>`).join('')}</div><div class="tag" id="sndl" style="margin:6px 0 0">${sndLeft()}</div>`}
+const sndLeft=()=>sndK&&sndEnd?'Stops in '+Math.max(1,Math.ceil((sndEnd-Date.now())/6e4))+' min':'On iPhone, turn off silent mode if you hear nothing.';
+function upSnd(){const c=$('sndc');if(c)c.innerHTML=sndHtml();upMini();sndTick()}
+function upMini(){const m=$('mini');if(!m)return;const on=!!sndK&&tab!='music';m.style.display=on?'flex':'none';if(on)$('minil').textContent='♪ '+(SOUNDS.find(s=>s[0]==sndK)||['',''])[1]}
+function sndTick(){const l=$('sndl');if(l)l.textContent=sndLeft()}
+function armT(){clearTimeout(sndT);sndEnd=0;if(sndMin&&sndK){sndEnd=Date.now()+sndMin*6e4;sndT=setTimeout(()=>sndStop(),sndMin*6e4)}}
+function setTimer(m){sndMin=m;armT();upSnd()}
+function setVol(x){vol=+x;if(snd&&AC)snd.out.gain.setTargetAtTime(vol,AC.currentTime,.1)}
+function sndStop(quick){clearTimeout(sndT);sndEnd=0;if(snd&&AC){const s=snd,t=AC.currentTime,d=quick?.3:2.5;s.out.gain.cancelScheduledValues(t);s.out.gain.setValueAtTime(s.out.gain.value,t);s.out.gain.linearRampToValueAtTime(0,t+d);setTimeout(()=>{try{s.src.stop();s.x.forEach(o=>o.stop())}catch(e){}},d*1000+100)}snd=null;sndK='';upSnd()}
+function sndPlay(k){if(sndK==k){sndStop();return}if(snd)sndStop(true);
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume()}catch(e){return}
+ const t=AC.currentTime,bk=k=='rain'||k=='white'?'white':'brown',src=AC.createBufferSource(),g=AC.createGain(),out=AC.createGain(),x=[];
+ src.buffer=BUF[bk]||(BUF[bk]=noiseBuf(bk));src.loop=true;let nd=src;
+ const flt=(ty,f)=>{const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;nd.connect(b);nd=b};
+ if(k=='rain'){flt('highpass',600);flt('lowpass',7000)}
+ if(k=='ocean'){flt('lowpass',800);g.gain.value=.55;const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=.08;og.gain.value=.45;o.connect(og);og.connect(g.gain);o.start();x.push(o)}
+ if(k=='brown')flt('lowpass',320);
+ nd.connect(g);g.connect(out);out.connect(AC.destination);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol,t+1.5);src.start();
+ snd={src,out,x};sndK=k;armT();upSnd()}
+setInterval(sndTick,20000);
+function photos(){
+ return `<div class="card"><h2>Photo screensaver</h2><div class="tag" style="margin:0">Shows after 2 minutes idle. Tap to wake. Photos are shrunk to fit browser storage (about 12 max).</div><div class="row"><input id="pf" type="file" accept="image/*" multiple onchange="upl(this.files)"><button onclick="showSS()">Preview</button></div><div class="th">${S.photos.map((p,i)=>`<div><img src="${p}"><button onclick="S.photos.splice(${i},1);save()">×</button></div>`).join('')}</div></div>`}
+function upl(fs){[...fs].slice(0,12-S.photos.length).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.photos.push(c.toDataURL('image/jpeg',.6));save()};im.src=r.result};r.readAsDataURL(f)})}
+let rcpt=null,rbusy=false;
+function rcard(){
+ let h='<div class="card"><h2>Receipt scanner</h2>';
+ if(rbusy)h+='<div class="tag">Reading receipt…</div>';
+ else if(rcpt)h+=`<div class="row" style="margin:0"><input id="rm" value="${esc(rcpt.merchant||'')}" placeholder="Store"><input id="ra" type="number" inputmode="decimal" step="0.01" value="${rcpt.total||''}" style="flex:0 0 90px"></div><div class="row"><select id="rk">${S.cats.map(c=>`<option ${c.name==rcpt.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button onclick="okR()">Add to budget</button><button class="ghost" onclick="rcpt=null;render()">Discard</button></div>${rcpt.items.length?`<div class="tag" style="margin:6px 0 2px">${rcpt.items.length} items found. Tap × to drop a wrong one. Prices are saved for trends.</div>`+rcpt.items.map((x,i)=>`<div class="bl" style="padding:2px 0"><span>${esc(x.n)}</span><span>$${x.p.toFixed(2)} <button class="x" onclick="keepR();rcpt.items.splice(${i},1);render()">×</button></span></div>`).join(''):''}`;
+ else h+='<div class="tag" style="margin:0 0 6px">On iPad: open the Camera, point it at the receipt, tap the Live Text button (the little lines in a box), tap Copy All, then paste here.</div><textarea id="rtx" rows="4" placeholder="Paste the receipt text"></textarea><div class="row"><button onclick="readR()">Read receipt</button></div>';
+ return h+'</div>'}
+
+function readR(){const t=($('rtx')||{}).value||'';if(!t.trim())return;
+ const L=t.split(/\n/).map(x=>x.trim()).filter(Boolean),money=/\$?\s*(\d{1,4}[.,]\d{2})\s*[A-Z]{0,2}$/;
+ let total=0;for(const l of L){if(/total/i.test(l)&&!/sub\s*-?total/i.test(l)){const m=l.match(/(\d{1,4}[.,]\d{2})/g);if(m)total=parseFloat(m[m.length-1].replace(',','.'))}}
+ const skip=/total|tax|change|cash|visa|master|amex|debit|credit|balance|tender|card|subtotal|savings|you saved|points|auth|approved|thank/i,items=[];
+ L.forEach(l=>{const m=l.match(money);if(!m||skip.test(l))return;const n=l.replace(m[0],'').replace(/^\d{3,}\s+/,'').replace(/\s{2,}/g,' ').trim();if(n.length<2||/^\d+$/.test(n))return;items.push({n:n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),p:parseFloat(m[1].replace(',','.'))})});
+ if(!total&&items.length)total=Math.round(items.reduce((a,b)=>a+b.p,0)*100)/100;
+ const merchant=(L.find(l=>/[a-z]{3}/i.test(l)&&!money.test(l))||'').slice(0,40);
+ rcpt={merchant,total:total||'',cat:(S.cats[0]||{}).name,items};render()}
+function keepR(){rcpt.merchant=$('rm').value;rcpt.total=$('ra').value;rcpt.cat=$('rk').value}
+function logS(c,a,m){const cut=iso(new Date(Date.now()-120*864e5));S.rl=(S.rl||[]).filter(x=>x.d>=cut);S.rl.push({i:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:iso(new Date()),c,a:Math.round(a*100)/100,m:m||''});if(S.rl.length>300)S.rl=S.rl.slice(-300)}
+function spendM(){const a=parseFloat($('ba').value);if(!a)return;const c=S.cats[$('bc').selectedIndex];c.spent+=a;logS(c.name,a,'');save()}
+function xferCode(){const cut=iso(new Date(Date.now()-90*864e5));return JSON.stringify({fh:1,rl:(S.rl||[]).filter(x=>x.d>=cut)})}
+function copyX(){const t=$('xc');t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('xs').textContent='Copied.'},()=>{});else $('xs').textContent=ok?'Copied.':'Press and hold the box, then choose Copy.'}
+function xcard(){const n=(S.rl||[]).length;return `<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Send spending to Household Finance (${n} logged)</summary><div class="tag" style="margin:8px 0">Every receipt and manual spend is logged here. Copy this code, open Household Finance, and tap Import from Family Hub. Only new entries are added, so it's safe to do as often as you like.</div><textarea id="xc" rows="3" readonly onfocus="this.select()">${esc(xferCode())}</textarea><div class="row"><button onclick="copyX()">Copy code</button><span class="tag" id="xs" style="margin:0"></span></div></details>`}
+function okR(){const a=parseFloat($('ra').value);if(!a)return;S.cats[$('rk').selectedIndex].spent+=a;logS(S.cats[$('rk').selectedIndex].name,a,$('rm').value);const d=iso(new Date());(rcpt.items||[]).forEach(x=>{const k=key(x.n),e=S.prices[k]||(S.prices[k]={n:x.n,h:[]});e.n=x.n;e.h.push([d,x.p]);e.h=e.h.slice(-12)});rcpt=null;save()}
+const ld=e=>e.h[e.h.length-1],lp=e=>ld(e)[1];
+function pr(n){const k=key(n);let e=S.prices[k];if(!e&&k.length>3){const f=Object.entries(S.prices).find(([q])=>q.length>3&&(q.includes(k)||k.includes(q)));e=f&&f[1]}return e&&e.h.length?e:null}
+function tr(e){if(e.h.length<2)return'';const a=e.h[e.h.length-2][1],b=lp(e);return b>a?'↑':b<a?'↓':'→'}
+function est(){if(cl!='Groceries')return'';const L=S.lists.Groceries.filter(g=>!g.done);let t=0,n=0;L.forEach(g=>{const e=pr(g.name);if(e){t+=lp(e);n++}});return n?`<div class="card" style="background:var(--bg);margin:6px 0"><b>Estimated: $${t.toFixed(2)}</b><div class="tag" style="margin:0">Based on ${n} of ${L.length} unchecked items with a saved price, one unit each.</div></div>`:''}
+function ptrack(){const E=Object.entries(S.prices).filter(([k,e])=>e.h.length).sort((a,b)=>ld(b[1])[0].localeCompare(ld(a[1])[0]));if(!E.length)return'';
+ return `<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Tracked prices (${E.length})</summary>${E.map(([k,e])=>{const a=e.h.reduce((t,x)=>t+x[1],0)/e.h.length;return `<div class="bl" style="padding:5px 0;border-bottom:1px solid var(--ln)"><span>${esc(e.n)}</span><span>$${lp(e).toFixed(2)} ${tr(e)} <span class="tag">avg $${a.toFixed(2)} · ${e.h.length}×</span> <button class="x" data-k="${esc(k).replace(/"/g,'&quot;')}" onclick="delete S.prices[this.dataset.k];save()">×</button></span></div>`}).join('')}</details>`}
+async function scanR(f){
+ if(!f)return;rbusy=true;render();
+ try{const sm=await claude.use('sample');if(!sm)throw 0;
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+  const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));
+  const r=await sm.json('This image is a store receipt. Return ONLY JSON: {"merchant": string, "total": number, "category": string, "items": [{"name": string, "price": number}]}. items lists each purchased product line only (skip tax, totals, bags, payment lines). name is a plain common grocery name with abbreviations expanded (e.g. "ORG BNNA" becomes "bananas"), no store codes. price is the unit price paid after any line discount. total is the final amount paid including tax and tip, or 0 if unreadable. category must be exactly one of '+JSON.stringify(S.cats.map(x=>x.name))+', whichever fits the purchase best.',{images:[b],cache:false});
+  rcpt={merchant:r.merchant||'',total:r.total||'',cat:r.category,items:(r.items||[]).filter(x=>x&&x.name&&+x.price>0).map(x=>({n:String(x.name),p:+x.price}))}}
+ catch(e){rcpt=null;alert('Could not read that receipt. Make sure the photo is clear and Claude access is allowed for this page, or enter the amount by hand.')}
+ rbusy=false;render()}
+function renC(i,nv){nv=nv.trim();const o=S.cats[i].name;if(!nv||nv==o||S.cats.some(c=>c.name==nv)){render();return}S.cats[i].name=nv;(S.rl||[]).forEach(x=>{if(x.c==o)x.c=nv});save()}
+function renP(i,nv){nv=nv.trim();const o=S.people[i].n;if(!nv||nv==o||S.people.some(p=>p.n==nv)){render();return}S.people[i].n=nv;S.events.forEach(e=>{if(e.who==o)e.who=nv});S.chores.forEach(c=>{if(c.who==o)c.who=nv});if(S.stars[o]!=null){S.stars[nv]=S.stars[o];delete S.stars[o]}save()}
+function delP(i){const n=S.people[i].n;if(S.people.length<2||!confirm('Remove '+n+' and their chores?'))return;S.chores=S.chores.filter(c=>c.who!=n);S.events.forEach(e=>{if(e.who==n)e.who=''});delete S.stars[n];S.people.splice(i,1);save()}
+
+function moveCard(){return `<div class="card" style="margin-top:10px"><h2>Bring your data from the Claude hub</h2><div class="tag" style="margin:0">In the old Family Hub in Claude, open Settings, tap <b>Copy my data</b>, then paste it here. Calendar events, chores, stars, lists, meals, recipes, budget and music all come across. Photos stay behind.</div><textarea id="mvx" rows="3" placeholder="Paste the code from the Claude hub"></textarea><div class="row"><button onclick="moveIn()">Import</button><span class="tag" id="mvm" style="margin:0"></span></div></div>
+ <div class="card" style="margin-top:10px"><h2>Apple Calendar</h2><div class="tag" style="margin:0">Apple Calendar events don't come through in this version yet. Add events on the Calendar tab for now.</div></div>`}
+function moveIn(){let o;try{o=JSON.parse(($('mvx').value||'').trim())}catch(e){$('mvm').textContent='That code is not complete. Copy it again.';return}
+ if(!o||o.fh!==2||!o.s||!Array.isArray(o.s.people)){$('mvm').textContent='That is not a Family Hub data code.';return}
+ const ph=S.photos;S={...def(),...o.s,photos:ph};S.recipes=S.recipes||[];S.music=S.music||[];S.cds=S.cds||[];S.rewards=S.rewards||[];S.icals=S.icals||[];S.mrec=S.mrec||{};S.ing=S.ing||{};S.meals=S.meals||{};S.prices=S.prices||{};S.rl=S.rl||[];
+ if(o.note&&okImg(o.note.img)){NOTE=o.note;try{localStorage.setItem('familyhub_note',JSON.stringify(NOTE))}catch(e){}}
+ save();toast('Imported. Welcome to the new hub.')}
+function settings(){
+ const P=S.people.map((p,i)=>`<div class="row" style="margin:6px 0 0"><input value="${esc(p.n)}" onchange="renP(${i},this.value)"><input type="color" value="${p.c}" style="flex:0 0 50px;padding:2px" onchange="S.people[${i}].c=this.value;save()"><button class="x" onclick="delP(${i})">×</button></div>`).join('');
+ const C=S.cats.map((c,i)=>`<div class="row" style="margin:6px 0 0"><input value="${esc(c.name)}" onchange="renC(${i},this.value)"><input type="number" inputmode="decimal" value="${c.limit}" style="flex:0 0 80px" onchange="S.cats[${i}].limit=parseFloat(this.value)||1;save()"><input type="number" inputmode="decimal" value="${c.spent}" style="flex:0 0 80px" onchange="S.cats[${i}].spent=parseFloat(this.value)||0;save()"><button class="x" onclick="if(confirm('Delete this category?')){S.cats.splice(${i},1);save()}">×</button></div>`).join('');
+ return `<div class="hello" style="font-size:26px">Settings</div>
+ <div class="card" style="margin-top:10px"><h2>Family members</h2>${P}<div class="row"><input id="sn" placeholder="Add a person"><input id="sc2" type="color" value="#b0802a" style="flex:0 0 50px;padding:2px"><button onclick="v('sn')&&add('people',{n:v('sn'),c:v('sc2')})">Add</button></div></div>
+ <div class="card" style="margin-top:10px"><h2>Budget categories</h2><div class="tag" style="margin:0">Name · monthly limit · spent so far</div>${C}<div class="row"><input id="nc2" placeholder="New category"><input id="nl2" type="number" inputmode="decimal" placeholder="Limit" style="flex:0 0 80px"><button onclick="v('nc2')&&add('cats',{name:v('nc2'),limit:parseFloat($('nl2').value)||1,spent:0})">Add</button></div></div>
+ ${moveCard()}
+ <div style="margin-top:10px">${photos()}</div>${helpHtml()}`}
+let rview=null,redit=false;
+function openR(id){rview=id;redit=false;render()}
+function saveS(id){const r=S.recipes.find(x=>x.id==id);r.steps=$('rs').value.split('\n').map(x=>x.trim()).filter(Boolean);redit=false;save()}
+function rvHtml(){const r=S.recipes.find(x=>x.id==rview);if(!r){rview=null;return''}
+ const has=r.steps&&r.steps.length;
+ return `<div class="row" style="justify-content:space-between;margin:0"><button class="ghost" onclick="rview=null;redit=false;render()">← Back</button>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--ac)">Original recipe 🔗</a>`:''}</div>
+ <div class="hello" style="font-size:28px;margin:10px 0">${esc(r.name)}</div>
+ <div class="card"><h2>Ingredients</h2>${r.ing.map(x=>`<div class="item" style="cursor:default">${esc(x)}</div>`).join('')}</div>
+ <div class="card" style="margin-top:10px"><h2>Instructions</h2>${redit?`<textarea id="rs" rows="10" placeholder="One step per line">${esc((r.steps||[]).join('\n'))}</textarea><div class="row"><button onclick="saveS(${r.id})">Save</button><button class="ghost" onclick="redit=false;render()">Cancel</button></div>`:(has?`<ol style="padding-left:20px;margin:0">${r.steps.map(x=>`<li style="padding:5px 0">${esc(x)}</li>`).join('')}</ol>`:'<div class="tag" style="margin:0">No instructions saved yet.</div>')+`<div class="row"><button class="ghost" onclick="redit=true;render()">${has?'Edit':'Add'} instructions</button></div>`}</div>`}
+let si=0;
+function showSS(){if(!S.photos.length)return;$('ss').style.display='flex';const f=()=>{$('ssi').src=S.photos[si++%S.photos.length];$('ssc').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};f();clearInterval(ssT);ssT=setInterval(f,8000)}
+function wake(){clearTimeout(idleT);clearInterval(ssT);$('ss').style.display='none';idleT=setTimeout(showSS,120000)}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if($('ss').style.display!='flex')wake()}));
+const ICO={home:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chores:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',lists:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',meals:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17"/>',bud:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.3 0-2.4-.5-3-1.5M12 6v2M12 16v2"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',lights:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'};
+const LROOM='https://pattenmatt-gif.github.io/family-music/lights.html';
+function lightsOld(){return `<div class="card hero mhero"><div class="cov" style="background:linear-gradient(150deg,#a88a55,#5e4a2a)"><svg viewBox="0 0 24 24" style="width:46%;fill:none;stroke:#f7f2e8;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round">${ICO.lights}</svg></div><div><div class="kicker">Philips Hue</div><div class="ttl">Lights</div><div class="sub">Turn rooms on and off, set brightness and pick scenes. The lights page talks straight to your Hue Bridge over your home Wi‑Fi.</div><div class="row" style="margin-top:18px"><a class="btn" href="${LROOM}" target="_blank" rel="noopener">Open lights ↗</a></div></div></div>
+ <div class="card hero" style="margin-top:16px"><div class="kicker">One tap</div>${ltBtns()}</div>
+ <div class="card" style="margin-top:16px"><h2>First time on this tablet</h2><ol style="padding-left:20px;margin:0;line-height:1.6"><li>Tap <b>Open lights</b>, then <b>Find my Bridge</b>.</li><li>Tap <b>Open the Bridge</b>. Safari says the connection is not private: tap <b>Show Details</b>, then <b>visit this website</b>, then <b>Visit Website</b>. This is normal for the Bridge and only happens once.</li><li>Press the round button on top of the Hue Bridge, then tap <b>Connect</b>.</li></ol><div class="tag" style="margin:10px 0 0">After that it remembers your Bridge. Do the setup in Safari itself. Once it works, you can add the lights page to the Home Screen from Safari's Share menu.</div></div>`}
+/* ---- wall board: home, timers, note, countdowns, rewards ---- */
+let NOTE={img:'',at:0},dbn=null,sp=null,cdi=0,T=[],D=[],tmo=false,chT=null,toastT=null,undoF=null;
+try{NOTE=JSON.parse(localStorage.getItem('familyhub_note'))||NOTE}catch(e){}
+const okImg=s=>typeof s=='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#8a7a5c';
+const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
+const av=(n,c,x)=>`<span class="av" style="--c:${col(c)}">${x||ini(n)}</span>`;
+const hm=s=>{if(!s)return'All day';const[h,m]=s.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+'<small>'+(h<12?' AM':' PM')+'</small>'};
+const IC={timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2M9.5 2.5h5M12 2.5V6M18.5 6.5 20 5"/>',dinner:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="8"/><path d="M1.5 4v4.5a1.2 1.2 0 0 0 2.4 0V4M2.7 9v11M22.5 4v16M22.5 4c-1.5 1-2 3-2 6.5h2"/>',cdn:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 12.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/>'};
+const svgI=(p,c='ic')=>`<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true">${p}</svg>`;
+function helpHtml(){const h=helpOld();return h.slice(h.indexOf('<details'))}
+function dayEv(k){return S.events.filter(e=>e.date===k).map(e=>({time:e.time||'',title:e.title,who:e.who,c:e.who?pc(e.who):'#a8853f'})).concat((APM[k]||[]).map(e=>({time:e.time,title:e.title,cal:e.cal,c:APC}))).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}
+const evAv=e=>av(e.who||e.cal,e.c,e.who?'':e.cal?ini(e.cal):'✦');
+function cdList(){const t=new Date();t.setHours(0,0,0,0);return (S.cds||[]).map(c=>{const[y,m,d]=String(c.date).split('-').map(Number),dt=new Date(y,m-1,d);return{...c,days:Math.round((dt-t)/864e5)}}).filter(c=>c.days>=0).sort((a,b)=>a.days-b.days)}
+function home(){
+ const now=new Date(),t=iso(now),hr=now.getHours(),nowHM=String(hr).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const gr=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening',dt=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ const E=dayEv(t),up=E.filter(e=>!e.time||e.time>=nowHM),past=E.length-up.length,nx=up.findIndex(e=>e.time);
+ const lim=innerWidth>=1000&&innerHeight<900&&innerWidth>innerHeight?2:3,show=up.slice(0,lim),extra=up.length-show.length;
+ let rows=show.map((e,i)=>`<div class="trow ${i===nx?'next':''}"><span class="tm">${hm(e.time)}</span>${evAv(e)}<span class="nm">${i===nx?'<span class="nx">Next up</span>':''}${esc(e.title)}</span></div>`).join('');
+ if(!rows){const E2=dayEv(iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)));rows=`<div class="more">${E.length?'All done for today.':'Nothing on the calendar today.'}</div>`+(E2.length?`<div class="lab" style="margin:6px 0 2px">Tomorrow</div>`+E2.slice(0,2).map(e=>`<div class="trow"><span class="tm">${hm(e.time)}</span>${evAv(e)}<span class="nm">${esc(e.title)}</span></div>`).join(''):'')}
+ const more=extra||past?`<div class="more">${extra?'+'+extra+' more':''}${past?` (${past} earlier)`:''}</div>`:'';
+ const G=S.lists.Groceries||[],dn=S.meals[t],rc=S.recipes.find(x=>x.id==S.mrec[t]),need=dn?G.filter(g=>!g.done&&(g.tags||[]).includes(dn)).length:0;
+ const din=`<div class="dinner">${svgI(IC.dinner)}<span class="lab">Dinner</span>${dn?`<span class="dn ${rc?'lnk':''}" ${rc?`onclick="openR(${rc.id})"`:''}>${esc(dn)}${need?`<small>${need} ingredient${need>1?'s':''} still to get</small>`:''}</span>`:`<span class="dn lnk" onclick="go('meals')">Nothing planned yet<small>Tap to plan meals</small></span>`}</div>`;
+ const totD=S.chores.filter(c=>c.done).length;
+ const P=S.people.map((p,i)=>{const cs=S.chores.filter(c=>c.who==p.n),d=cs.filter(c=>c.done).length,f=cs.length?d/cs.length:0,R=44,C=2*Math.PI*R;return `<button class="pr" onclick="openSheet(${i})" aria-label="${esc(p.n)}'s chores"><span class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--ln)" stroke-width="7"/>${f>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${col(p.c)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg>${av(p.n,p.c)}</span><span class="cnt">${d} of ${cs.length}</span><span class="pn">${esc(p.n)}</span><span class="coin"><i>★</i>${S.stars[p.n]||0}</span></button>`}).join('');
+ const CD=cdList(),cd=CD.length?CD[cdi%CD.length]:null;
+ const cdh=cd?`<button class="cd" onclick="cdi++;render()">${svgI(IC.cdn)}<span>${esc(cd.name)} ·</span><b>${cd.days==0?'Today!':cd.days+(cd.days==1?' day':' days')}</b>${CD.length>1?`<span class="dots">${CD.slice(0,6).map((_,i)=>`<i class="${i==cdi%CD.length?'on':''}"></i>`).join('')}</span>`:''}</button>`:`<button class="cd" onclick="go('cal')">${svgI(IC.cdn)}<span class="tag" style="margin:0">Add a countdown in Calendar</span></button>`;
+ const ph=S.photos.length?S.photos[Math.floor(Date.now()/864e5)%S.photos.length]:'',pok=okImg(ph);
+ const mp=mpick(),m=mp.m,ml={Morning:'for this morning',Dinner:'for dinner',Bedtime:'for winding down',Anytime:'for this afternoon'}[mp.nm];
+ const Gt=G.filter(g=>!g.done),cats=[...S.cats].sort((a,b)=>b.spent/b.limit-a.spent/a.limit).slice(0,2);
+ return `<header class="mast"><div class="brand">Family Hub<small><span class="gr">${gr}</span><span class="dt">${esc(dt)}</span></small></div><div class="mid"><button class="tpill ${T.length?'run':''}" id="tp" onclick="openTM()">${svgI(IC.timer)}<span id="tpl">${tpLabel()}</span></button><button class="tpill lp" onclick="openLT()" aria-label="Lights">${svgI(ICO.lights)}<span>Lights</span></button></div><div class="when">${esc(dt)}</div><div class="bigclock" id="hc"></div></header>
+ <div class="board">
+ <section class="card c-today"><div class="ch"><h2>Today</h2><span class="tag">${E.length} thing${E.length==1?'':'s'}</span></div><div class="rows">${rows}${more}</div>${din}</section>
+ <section class="card c-chores"><div class="ch"><h2>Chores</h2><span class="tag">${S.chores.length?totD+' of '+S.chores.length+' done':'none set up'}</span></div><div class="rings">${P}</div>${cdh}</section>
+ <div class="pin"><div class="slip" role="button" tabindex="0" onclick="openNB()"><span class="lab">The note</span>${okImg(NOTE.img)?`<img src="${NOTE.img}" alt="Family note">`:'<span class="nhint">Draw or write a note for everyone</span>'}<span class="go">→ Tap to ${NOTE.img?'open':'write'}</span></div>
+ <div class="pol" role="button" tabindex="0" onclick="${pok?'showSS()':"go('set')"}"><div class="ph" ${pok?`style="background-image:url('${ph}')"`:''}>${pok?'':'<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="90" fill="#6e3f2b"/><circle cx="78" cy="32" r="13" fill="#f8efe0"/><path d="M10 90 44 42l30 48z" fill="#d9a77a"/><path d="M48 90 78 50l34 40z" fill="#efcfa7"/></svg>'}</div><b>${pok?'From our album':'Add family photos'}</b><small>${pok?'Tap for the slideshow':'In Settings, for the slideshow'}</small></div></div>
+ <section class="card c-music"><div class="ch"><h2>Music</h2><span class="tag">${m&&mp.hit?ml:''}</span></div><div class="mrow">${m?cov(m):'<div class="cov disc"></div>'}<div><div class="mt">${m?esc(m.name):'Nothing playing'}</div><div class="tag" style="margin:0">${m?'Plays in Apple Music':'Add playlists in the Music tab'}</div></div>${m&&mlink(m)?`<a class="btn" href="${esc(mlink(m))}" target="_blank" rel="noopener">Play</a>`:''}</div>
+ <div class="chips">${S.music.filter(x=>x!==m&&mlink(x)).slice(0,2).map(x=>`<a class="chip" href="${esc(mlink(x))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}<button class="chip" onclick="go('music')">More</button><button class="chip dash" onclick="${sndK?'sndStop()':"sndPlay('rain')"};render()">${sndK?'Stop sound':'Rain sounds'}</button></div></section>
+ <section class="card c-week"><div class="ch"><h2>This week</h2><span class="tag">${Gt.length} to buy</span></div><div class="glist" onclick="cl='Groceries';go('lists')">${Gt.slice(0,5).map(g=>`<span>${esc(g.name)}</span>`).join('')||'<em>Groceries all set</em>'}${Gt.length>5?`<em>+${Gt.length-5} more</em>`:''}</div><div class="bud" onclick="go('bud')">${cats.map(c=>`<div class="bl"><span>${esc(c.name)}</span><span>$${c.spent.toFixed(0)} of $${c.limit.toFixed(0)}</span></div><div class="bar"><i class="${c.spent>c.limit?'over':''}" style="width:${Math.min(100,c.spent/c.limit*100)}%"></i></div>`).join('')}</div></section>
+ </div>`}
+function openSheet(i){sp=i;rSheet()}
+function rSheet(){const o=$('sheet'),p=S.people[sp];if(sp==null||!p){sp=null;o.className='ov';o.innerHTML='';return}const cs=S.chores.filter(c=>c.who==p.n);o.className='ov on';
+ o.innerHTML=`<div class="card"><div class="ch">${av(p.n,p.c)}<h2 style="flex:1;margin:0 0 0 12px">${esc(p.n)}</h2><span class="coin"><i>★</i>${S.stars[p.n]||0}</span><button class="x" onclick="sp=null;rSheet()" aria-label="Close">×</button></div>${cs.map(c=>`<div class="item big ${c.done?'done':''}" onclick="tg(${c.id})"><div class="box">${c.done?'✓':''}</div><span class="t">${esc(c.name)}</span></div>`).join('')||'<div class="tag" style="margin:0">No chores yet. Add them in the Chores tab.</div>'}<div class="row"><button class="ghost" onclick="sp=null;go('chores')">Rewards and editing</button></div></div>`;
+ o.onclick=e=>{if(e.target===o){sp=null;rSheet()}}}
+const tLeft=x=>x.paused?x.left:Math.max(0,x.end-Date.now());
+const mmss=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
+function tpLabel(){if(!T.length)return'Timer';return mmss(Math.min(...T.map(tLeft)))}
+function openTM(){tmo=true;rTM()}
+function addT(min){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume()}catch(e){}const l=$('tlb'),lb=l?l.value.trim():'';T.push({id:Date.now(),label:lb,end:Date.now()+min*6e4,tot:min*6e4,paused:false,left:0});rTM();tTick()}
+function pauseT(id){const x=T.find(y=>y.id==id);if(!x)return;if(x.paused){x.end=Date.now()+x.left;x.paused=false}else{x.left=tLeft(x);x.paused=true}rTM()}
+function plusT(id){const x=T.find(y=>y.id==id);if(!x)return;if(x.paused)x.left+=6e4;else x.end+=6e4;rTM();tTick()}
+function delT(id){T=T.filter(x=>x.id!=id);rTM();tTick()}
+function rTM(){const o=$('tmo');if(!tmo&&!D.length){o.className='ov';o.innerHTML='';return}o.className='ov on';
+ if(D.length){o.innerHTML=`<div class="tpanel up"><div class="lab">Time's up</div><div class="big">${esc(D.map(x=>x.label||mmss(x.tot)+' timer').join(', '))}</div><button onclick="dismissT()">Dismiss</button></div>`;o.onclick=null;return}
+ o.innerHTML=`<div class="tpanel"><div class="ch"><span class="lab">Timers</span><button class="x" onclick="tmo=false;rTM()" aria-label="Close">×</button></div>${T.map(x=>`<div class="trun"><div><div class="tl">${esc(x.label||'Timer')}${x.paused?' · paused':''}</div><div class="big" data-t="${x.id}">${mmss(tLeft(x))}</div></div><div class="row" style="margin:0"><button class="ghost" onclick="plusT(${x.id})">+1 min</button><button class="ghost" onclick="pauseT(${x.id})">${x.paused?'Resume':'Pause'}</button><button class="ghost" onclick="delT(${x.id})">Cancel</button></div></div>`).join('')}<input id="tlb" placeholder="What's it for? (optional, e.g. Pizza)" maxlength="30"><div class="pre">${[1,3,5,10,15,20,30,45,60].map(m=>`<button class="ghost" onclick="addT(${m})">${m<60?m+' min':'1 hour'}</button>`).join('')}</div></div>`;
+ o.onclick=e=>{if(e.target===o){tmo=false;rTM()}}}
+function chime(){clearInterval(chT);let n=0;const beep=()=>{if(!AC||++n>40){clearInterval(chT);return}try{if(AC.state!='running')AC.resume();const t=AC.currentTime;[0,.18,.36].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=[880,1175,1568][i];g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.5);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.55)})}catch(e){}};beep();chT=setInterval(beep,1800)}
+function dismissT(){clearInterval(chT);D=[];tmo=T.length>0;rTM();tTick()}
+function tTick(){const now=Date.now();let fin=false;T=T.filter(x=>{if(!x.paused&&x.end<=now){D.push(x);fin=true;return false}return true});if(fin){tmo=true;rTM();chime()}
+ document.querySelectorAll('[data-t]').forEach(el=>{const x=T.find(y=>y.id==el.dataset.t);if(x)el.textContent=mmss(tLeft(x))});
+ const p=$('tp');if(p){p.classList.toggle('run',T.length>0);$('tpl').textContent=tpLabel()}}
+setInterval(tTick,1000);
+function cdCard(){const L=cdList();return `<div class="card" style="margin-top:14px"><h2>Countdowns</h2><div class="tag" style="margin:0 0 4px">Trips, birthdays, holidays. The next ones rotate on the Today screen.</div>${L.map(c=>`<div class="item" style="cursor:default"><span class="t">${esc(c.name)}</span><span class="tag">${c.days==0?'today':c.days+(c.days==1?' day':' days')}</span><button class="x" onclick="S.cds=S.cds.filter(x=>x.id!=${c.id});save()" aria-label="Remove">×</button></div>`).join('')}<div class="row"><input id="cdn" placeholder="Countdown to… (Beach trip)"><input id="cdd" type="date"><button onclick="v('cdn')&&v('cdd')&&add('cds',{id:nid(),name:v('cdn'),date:v('cdd')})">Add</button></div></div>`}
+function rewardsHtml(){return `<div class="card" style="margin-top:16px"><h2>Reward shop</h2><div class="tag" style="margin:0 0 6px">Stars from chores can be spent here. Tap a name to redeem for that person.</div>${S.rewards.map(r=>`<div class="rw"><div><b>${esc(r.name)}</b> <span class="coin sm"><i>★</i>${r.cost}</span></div><div class="row" style="margin:0">${S.people.map((p,i)=>`<button class="ghost" ${(S.stars[p.n]||0)<r.cost?'disabled':''} onclick="buyR(${r.id},${i})">${esc(p.n)}</button>`).join('')}<button class="x" onclick="S.rewards=S.rewards.filter(x=>x.id!=${r.id});save()" aria-label="Remove reward">×</button></div></div>`).join('')||'<div class="tag" style="margin:0">No rewards yet. Try "Pick the movie" for 10 stars.</div>'}<div class="row"><input id="rwn" placeholder="New reward"><input id="rwc" type="number" inputmode="numeric" placeholder="Stars" style="flex:0 0 100px"><button onclick="v('rwn')&&parseInt($('rwc').value)>0&&add('rewards',{id:nid(),name:v('rwn'),cost:parseInt($('rwc').value)})">Add reward</button></div></div>`}
+function buyR(id,i){const r=S.rewards.find(x=>x.id==id),p=S.people[i];if(!r||!p||(S.stars[p.n]||0)<r.cost)return;S.stars[p.n]-=r.cost;save();toast(esc(p.n)+' redeemed '+esc(r.name),()=>{S.stars[p.n]=(S.stars[p.n]||0)+r.cost;save()})}
+function toast(h,u){const t=$('toast');undoF=u||null;t.innerHTML='<span>'+h+'</span>'+(u?'<button class="ghost" id="tundo">Undo</button>':'');t.className='on';const b=$('tundo');if(b)b.onclick=()=>{if(undoF)undoF();undoF=null;t.className=''};clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';undoF=null},6000)}
+let nbc,nbx,nbCol='#2b2219',nbW=5,nbErase=false,nbDirty=false,nbBlank=false,nbClr=0;
+const NBP='#fbf3cf';
+function openNB(){const o=$('nbo');o.className='nb on';o.innerHTML=`<div class="nbbar"><span class="lab">The note</span><div class="sw">${['#2b2219','#9b2c2c','#1d4a40','#2f5d9b','#b48f45'].map(c=>`<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Ink colour" onclick="nbCol='${c}';nbErase=false;nbTools()"></button>`).join('')}</div><div class="row" style="margin:0"><button class="ghost" id="nbw" onclick="nbW=nbW==3?5:nbW==5?10:3;nbTools()"></button><button class="ghost" id="nbe" onclick="nbErase=!nbErase;nbTools()">Eraser</button><button class="ghost" id="nbk" onclick="nbClear()">Clear</button><button class="done" onclick="closeNB()">Done</button></div></div><canvas id="nbc"></canvas>`;
+ nbc=$('nbc');const W=nbc.clientWidth,H=nbc.clientHeight,dp=Math.min(2,devicePixelRatio||1);nbc.width=W*dp;nbc.height=H*dp;nbx=nbc.getContext('2d');nbx.scale(dp,dp);nbx.fillStyle=NBP;nbx.fillRect(0,0,W,H);nbx.lineCap=nbx.lineJoin='round';
+ nbDirty=false;nbBlank=!NOTE.img;
+ if(okImg(NOTE.img)){const im=new Image();im.onload=()=>{const s=Math.min(W/im.width,H/im.height);nbx.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s)};im.src=NOTE.img}
+ nbTools();let last=null;
+ nbc.onpointerdown=e=>{e.preventDefault();try{nbc.setPointerCapture(e.pointerId)}catch(x){}last=[e.offsetX,e.offsetY];nbLine(last,[e.offsetX+.1,e.offsetY+.1],e)};
+ nbc.onpointermove=e=>{if(!last)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(q=>{const pt=[q.offsetX,q.offsetY];nbLine(last,pt,q);last=pt})};
+ nbc.onpointerup=nbc.onpointercancel=()=>{last=null}}
+function nbLine(a,b,q){nbx.strokeStyle=nbErase?NBP:nbCol;nbx.lineWidth=(nbErase?30:nbW)*(q.pointerType=='pen'&&q.pressure?.4+q.pressure*1.2:1);nbx.beginPath();nbx.moveTo(a[0],a[1]);nbx.lineTo(b[0],b[1]);nbx.stroke();nbDirty=true;if(!nbErase)nbBlank=false}
+function nbTools(){document.querySelectorAll('.nbbar .dot').forEach(b=>b.classList.toggle('on',!nbErase&&b.dataset.c==nbCol));$('nbe').classList.toggle('on',nbErase);$('nbw').textContent=nbW==3?'Thin pen':nbW==5?'Medium pen':'Thick pen'}
+function nbClear(){const k=$('nbk');if(nbClr&&Date.now()-nbClr<3000){nbx.fillStyle=NBP;nbx.fillRect(0,0,nbc.clientWidth,nbc.clientHeight);nbDirty=true;nbBlank=true;nbClr=0;k.textContent='Clear'}else{nbClr=Date.now();k.textContent='Tap again to clear'}}
+function closeNB(){if(nbDirty){let img='';if(!nbBlank){const w=nbc.clientWidth,h=nbc.clientHeight,s=Math.min(1,900/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(nbc,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7)}NOTE={img,at:Date.now()};try{localStorage.setItem('familyhub_note',JSON.stringify(NOTE))}catch(e){}if(dbn)dbn.set(NOTE).catch(()=>{})}$('nbo').className='nb';$('nbo').innerHTML='';render()}
+function ltBtns(){const h=new Date().getHours(),M=h<11?[['morning','Morning','Soft wake-up light'],['bright','Bright','Full brightness'],['concentrate','Concentrate','Cool, crisp light']]:h<18?[['bright','Bright','Full brightness'],['concentrate','Concentrate','Cool, crisp light'],['read','Read','Warm and bright']]:[['relax','Relax','Warm evening glow'],['dimmed','Dimmed','Low and cosy'],['nightlight','Nightlight','Just enough to see']];
+ return `<div class="lgrid">${[['alloff','All off','Every light in the house'],['allon','All on','Back to how they were'],...M].map(([k,l,s])=>`<a class="${k=='alloff'?'off':''}" href="${LROOM}#${k}" target="_blank" rel="noopener" onclick="setTimeout(()=>{$('lto').className='ov'},300)">${l}<small>${s}</small></a>`).join('')}<a href="${LROOM}" target="_blank" rel="noopener">Every room ↗<small>Switches, brightness, scenes</small></a></div>`}
+function openLTold(){const o=$('lto');o.className='ov on';o.innerHTML=`<div class="tpanel"><div class="ch"><span class="lab">Lights</span><button class="x" onclick="$('lto').className='ov'" aria-label="Close">×</button></div><div class="tl">Tap one and the lights page opens, does it, and confirms. Come back with the hub tab or Back to the hub.</div>${ltBtns()}</div>`;o.onclick=e=>{if(e.target===o)o.className='ov'}}
+/* ---- Hue through the viewer's IFTTT connector ---- */
+let HUE=null,HMSG={},HBUSY='',HCRED=null,HERR='';
+try{HUE=JSON.parse(localStorage.getItem('familyhub_hue'))}catch(e){}
+if(HUE&&!Array.isArray(HUE.rooms))HUE=null;
+const mcpP=(async()=>{try{return await claude.use('mcp')}catch(e){return null}})();
+const pay=r=>{let p=r&&r.payload!==undefined?r.payload:r;if(typeof p=='string'){try{p=JSON.parse(p)}catch(e){}}if(p&&Array.isArray(p.content)){const t=p.content.find(c=>c&&c.type=='text');if(t){try{p=JSON.parse(t.text)}catch(e){}}}return p};
+async function ift(tool,input){const m=await mcpP;if(!m)throw{code:'unavailable'};return pay(await m.callTool('IFTTT',tool,input))}
+function optsOf(a,name){const f=((a&&a.fields)||[]).find(x=>x.name==name);if(!f)return[];const o=f.options||f.account_options||[];return o.length&&o[0]&&o[0].account_options?o.flatMap(x=>x.account_options||[]):o}
+const pv=v=>{try{return JSON.parse(v)}catch(e){return{}}};
+async function hueLoad(){HBUSY='load';HERR='';rLights();try{const p=await ift('get_actions',{service_slug:'hue',resolve_options:true});
+ if(p&&p.connected===false){HERR='connect';throw 0}
+ const A=(p&&p.actions)||[],on=A.find(a=>a.slug=='turn_on_all_hue'),sc=A.find(a=>a.slug=='set_scene');if(!on)throw 0;
+ const acc=on.accounts&&on.accounts[0]&&on.accounts[0].id||null,seen={},rooms=[];let all=null;
+ optsOf(on,'lights').forEach(o=>{const v=pv(o.value);if(v.light_id=='all')all={value:o.value};else if(v.group_id!=null&&!/^custom group/i.test(o.label)){let lb=String(o.label);seen[lb]=(seen[lb]||0)+1;if(seen[lb]>1)lb+=' '+seen[lb];rooms.push({label:lb,value:o.value,gid:String(v.group_id)})}});
+ const scenes={};optsOf(sc,'scene').forEach(o=>{const v=pv(o.value);if(v.group_id==null)return;(scenes[v.group_id]=scenes[v.group_id]||[]).push({label:String(o.label),value:o.value})});
+ HUE={acc,all,rooms,scenes,at:Date.now()};try{localStorage.setItem('familyhub_hue',JSON.stringify(HUE))}catch(e){}hueCred()}
+ catch(e){if(!HERR)HERR=e&&e.code?String(e.code):'load'}HBUSY='';rLights()}
+async function hueCred(){try{const u=await ift('get_user_info',{}),c=u&&u.credits&&u.credits.balance;if(c&&c.remaining_credits!=null)HCRED={left:Math.floor(c.remaining_credits/15)}}catch(e){}rLights()}
+async function hueDo(k,slug,fields,label){if(HBUSY||!HUE)return;HBUSY=k;HMSG[k]='';rLights();const inp={service_slug:'hue',slug,fields};if(HUE.acc)inp.account_id=HUE.acc;
+ try{await ift('run_action',inp);const m='✓ '+label;HMSG[k]=m;setTimeout(()=>{if(HMSG[k]==m){HMSG[k]='';rLights()}},6000);hueCred()}
+ catch(e){HMSG[k]=e&&e.code=='unavailable'?'IFTTT not reachable here':'Didn’t work, try again'}HBUSY='';rLights()}
+function hueRoom(i,w){const r=HUE&&HUE.rooms[i];if(!r)return;const k='r'+i;if(w=='on')hueDo(k,'turn_on_all_hue',{lights:r.value},'On');else if(w=='off')hueDo(k,'turn_off_all_hue',{lights:r.value},'Off');else hueDo(k,'set_brightness_all_hue',{lights:r.value,brightness:String(w)},w+'%')}
+function hueScene(i,j){const r=HUE&&HUE.rooms[i],s=r&&(HUE.scenes[r.gid]||[])[j];if(s)hueDo('r'+i,'set_scene',{scene:s.value},s.label)}
+function hueAll(on){if(HUE&&HUE.all)hueDo('all',on?'turn_on_all_hue':'turn_off_all_hue',{lights:HUE.all.value},on?'All on':'All off')}
+function rLights(){if(tab=='lights'&&!busy())render();if($('lto').classList.contains('on'))openLT()}
+const hueErr=()=>HERR=='connect'?'Connect Philips Hue inside IFTTT, then tap Try again.':HERR=='unavailable'?'This view can\'t reach your IFTTT connector. Open the hub signed in to Claude and allow IFTTT when it asks.':'Couldn\'t load your rooms from IFTTT just now.';
+function lightsIfttt(){if(!HUE&&!HBUSY&&!HERR)setTimeout(hueLoad,0);
+ const ok=HUE&&HUE.all?'':'disabled',sub=HBUSY=='load'&&!HUE?'Loading your rooms…':HCRED?`About ${HCRED.left} taps left this month on IFTTT's free plan.`:'Tap a room to switch it. Each tap uses a little of your IFTTT allowance.';
+ const err=HERR?`<div class="card" style="margin-bottom:16px"><h2>Lights need IFTTT</h2><div class="tag" style="margin:0">${hueErr()}</div><div class="row"><button onclick="hueLoad()">Try again</button></div></div>`:'';
+ const hero=`<div class="card hero lhero"><div class="kicker">Philips Hue</div><div class="ttl">Lights</div><div class="sub">${esc(sub)}</div><div class="row" style="margin-top:16px"><button ${ok} onclick="hueAll(false)">All off</button><button class="ghost" ${ok} onclick="hueAll(true)">All on</button><span class="hmsg">${HBUSY=='all'?'Sending…':esc(HMSG.all||'')}</span></div></div>`;
+ const rooms=HUE?`<div class="lrooms">${HUE.rooms.map((r,i)=>{const sc=(HUE.scenes[r.gid]||[]).slice(0,6),k='r'+i;return `<section class="card lroom ${HBUSY==k?'busy':''}"><div class="ch"><h2>${esc(r.label)}</h2><span class="tag hmsg">${HBUSY==k?'Sending…':esc(HMSG[k]||'')}</span></div><div class="row" style="margin:0"><button onclick="hueRoom(${i},'on')">On</button><button class="ghost" onclick="hueRoom(${i},'off')">Off</button></div><div class="bri">${[25,50,75,100].map(b=>`<button class="chip" onclick="hueRoom(${i},${b})">${b}%</button>`).join('')}</div>${sc.length?`<div class="chips">${sc.map((s,j)=>`<button class="chip dash" onclick="hueScene(${i},${j})">${esc(s.label)}</button>`).join('')}</div>`:''}</section>`}).join('')||'<div class="tag" style="color:var(--og)">No rooms found. Add rooms in the Hue app, then reload.</div>'}</div>`:'';
+ return err+hero+rooms+`<details class="card" style="margin-top:16px"><summary>More</summary><div class="tag" style="margin:6px 0 0">${HUE?'Rooms loaded '+esc(new Date(HUE.at).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}))+'. ':''}Added a room or scene in the Hue app? Reload the list.</div><div class="row"><button class="ghost" onclick="hueLoad()">Reload rooms</button><a class="btn alt2" href="${LROOM}" target="_blank" rel="noopener">Home Wi‑Fi lights page ↗</a></div><div class="tag" style="margin:8px 0 0">The Wi‑Fi lights page is free, unlimited and shows which lights are on, but it opens outside the hub. The hub can't show which lights are on.</div></details>`}
+function openLTifttt(){const o=$('lto');if(!HUE&&!HBUSY&&!HERR)hueLoad();o.className='ov on';
+ o.innerHTML=`<div class="tpanel"><div class="ch"><span class="lab">Lights</span><button class="x" onclick="$('lto').className='ov'" aria-label="Close">×</button></div><div class="tl">${HERR?esc(hueErr()):HBUSY=='load'&&!HUE?'Loading your rooms…':HCRED?'About '+HCRED.left+' taps left this month':''}</div>
+ <div class="lgrid"><button class="lb off" onclick="hueAll(false)">All off<small>${HBUSY=='all'?'Sending…':esc(HMSG.all||'Every light in the house')}</small></button><button class="lb" onclick="hueAll(true)">All on<small>Every light in the house</small></button>${(HUE?HUE.rooms:[]).map((r,i)=>`<div class="lb rr"><span>${esc(r.label)}<small>${HBUSY=='r'+i?'Sending…':esc(HMSG['r'+i]||'')}</small></span><span class="oo"><button onclick="hueRoom(${i},'on')">On</button><button class="ghost" onclick="hueRoom(${i},'off')">Off</button></span></div>`).join('')}</div>
+ <div class="row"><button class="ghost" onclick="$('lto').className='ov';go('lights')">Brightness and scenes</button></div></div>`;
+ o.onclick=e=>{if(e.target===o)o.className='ov'}}
+
+/* ---- Hue Bridge on the home Wi-Fi (shares pairing with lights.html, same site) ---- */
+let LC={},BG=null,BERR='',BBUSY='',bT=0;
+const lcOK=()=>{try{LC=JSON.parse(localStorage.getItem('familylights1'))||{}}catch(e){LC={}}return !!(LC.ip&&LC.user)};
+async function bridge(path,method='GET',body){const r=await fetch(`https://${LC.ip}/api/${encodeURIComponent(LC.user)}${path}`,{method,body:body?JSON.stringify(body):undefined,cache:'no-store'});const j=await r.json();if(Array.isArray(j)&&j[0]&&j[0].error)throw new Error(j[0].error.description);return j}
+const glit=g=>g&&g.state&&(g.state.any_on||g.state.all_on);
+async function bLoad(){if(!lcOK()){BG=null;BERR='setup';rLT();return}try{BG=await bridge('/groups');BERR=''}catch(e){BERR='reach'}rLT()}
+async function bAct(id,body){if(BBUSY)return;BBUSY=String(id);rLT();try{await bridge(`/groups/${id}/action`,'PUT',body)}catch(e){BERR='reach'}BBUSY='';setTimeout(bLoad,350)}
+function rLT(){if($('lto').classList.contains('on'))openLT()}
+function openLT(){const o=$('lto');o.className='ov on';if(!BG&&!BERR&&!bT){bT=1;bLoad()}
+ const rooms=BG?Object.entries(BG).filter(([,g])=>g.type=='Room').sort((a,b)=>a[1].name.localeCompare(b[1].name)):[];
+ const msg=BERR=='setup'?'Lights aren\u2019t set up on this iPad yet. Open the Lights tab to connect your Hue Bridge.':BERR=='reach'?'Can\u2019t reach the Hue Bridge. Is this iPad on your home Wi\u2011Fi?':!BG?'Loading your rooms\u2026':`${rooms.filter(([,g])=>glit(g)).length} of ${rooms.length} rooms lit`;
+ o.innerHTML=`<div class="tpanel"><div class="ch"><span class="lab">Lights</span><button class="x" onclick="$('lto').className='ov'" aria-label="Close">\u00d7</button></div><div class="tl">${esc(msg)}</div>
+ <div class="lgrid"><button class="lb off" ${BG?'':'disabled'} onclick="bAct(0,{on:false})">All off<small>${BBUSY=='0'?'Sending\u2026':'Every light in the house'}</small></button><button class="lb" ${BG?'':'disabled'} onclick="bAct(0,{on:true})">All on<small>Every light in the house</small></button>${rooms.map(([id,g])=>{const on=glit(g);return `<button class="lb rr ${on?'lit':''}" onclick="bAct('${esc(id)}',{on:${!on}})" aria-pressed="${!!on}"><span>${esc(g.name)}<small>${BBUSY==id?'Sending\u2026':on?'On \u00b7 '+Math.round((g.action.bri||0)/2.54)+'%':'Off'}</small></span><span class="tog"></span></button>`}).join('')}</div>
+ <div class="row"><button class="ghost" onclick="$('lto').className='ov';go('lights')">Brightness and scenes</button></div></div>`;
+ o.onclick=e=>{if(e.target===o)o.className='ov'}}
+function lights(){return `<iframe class="lframe" src="../lights.html?embed=1" title="Lights"></iframe>`}
+setInterval(()=>{if($('lto').classList.contains('on')&&!BBUSY)bLoad()},6000);
+const busy=()=>sp!=null||rview!=null||$('nbo').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+setInterval(()=>{if(tab=='home'&&!busy()){cdi++;render()}},20000);
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(tab=='home'&&!busy())render()},250)});
+function render(){
+ $('nav').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')"><span class="e"><svg viewBox="0 0 24 24">${ICO[t[0]]||''}</svg></span>${t[1].split(' ')[1]}</button>`).join('')+'<span class="clock" id="clock"></span>';
+ $('mp').style.display=tab=='music'?'block':'none';$('main').className='t-'+tab;$('main').innerHTML=({home,cal,chores,lists,meals,bud,music,lights,photos,set:settings})[tab]();$('rv').innerHTML=rview!=null?rvHtml():'';$('rv').style.display=rview!=null?'block':'none';rSheet();if(tab!='music')mmsg='';tick();upMini()}
+function tick(){const hc=$('hc');if(hc){const p=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).split(' ');hc.innerHTML=esc(p[0])+(p[1]?'<small>'+esc(p[1])+'</small>':'')}const c=$('clock');if(c)c.textContent=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}
+render();wake();setInterval(tick,15000);
+(async()=>{try{const db=await claude.use('db');if(!db)return;dbd=db.doc('hub/state');dbn=db.doc('hub/note');dbn.onSnapshot(s=>{if(!s.exists){if(NOTE.img)dbn.set(NOTE).catch(()=>{});return}const d=s.data()||{};if((d.at||0)>(NOTE.at||0)&&(!d.img||okImg(d.img))){NOTE={img:d.img||'',at:d.at};try{localStorage.setItem('familyhub_note',JSON.stringify(NOTE))}catch(e){}if(!busy())render()}},()=>{});db.doc('hub/apple').onSnapshot(s=>{if(!s.exists)return;AP=s.data()||{events:[]};apIdx();try{localStorage.setItem('familyhub_ap',JSON.stringify(AP))}catch(e){}const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))pend=true;else render()},()=>{});dbd.onSnapshot(s=>{if(!s.exists){push();return}const j=s.data().json;if(j===last)return;try{const r=JSON.parse(j);S={...S,...r,photos:S.photos};last=j;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))pend=true;else render()}catch(e){}},()=>{})}catch(e){}})();
+addEventListener('focusout',()=>{if(pend){pend=false;setTimeout(render,0)}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>

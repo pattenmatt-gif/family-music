@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Family Lights</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lights"><meta name="theme-color" content="#1b362e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lights"><meta name="theme-color" content="#0f3b34">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:wght@400;500&display=swap">
 <style>
 /*
 VOICE: quiet luxury, the Family Hub's light switches.
@@ -57,8 +57,21 @@ details{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}
 summary{cursor:pointer;font:600 19px/1.3 "Cormorant Garamond",serif;list-style:none}
 summary::-webkit-details-marker{display:none}
 @media(max-width:600px){.card,.hero{padding:18px;border-radius:20px}}
-</style></head><body><div class="wrap">
-<header class="mast"><div><div class="kicker">Family Hub</div><h1>Lights</h1></div><a class="tag" href="https://claude.ai/artifact/YJis9RZe33HEJU8zuijMHt">Back to the hub</a></header>
+/* Dec 2026: match the Family Hub wall look (green board, parchment cards in brass frames) */
+:root{--bg:#efe6cf;--card:#f8f1df;--tx:#2b2219;--mu:#7a6a52;--ac:#1d4a40;--on:#f7f0dc;--gold:#a8853f;--ln:#e3d6b9;--frame:#c4a159;--brass:#dfbd6e;--og:#f1e6c9;--sh:0 2px 0 rgba(0,0,0,.1),0 20px 40px -16px rgba(0,0,0,.5);--hero:linear-gradient(160deg,#1d5a4e 0%,#123f37 55%,#0a2b26 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#1b2622;--card:#15201c;--tx:#ede1c6;--mu:#a6987d;--ac:#d4b26b;--on:#17120a;--gold:#d4b26b;--ln:#2a3832;--frame:#8d7340}}
+body{background:#0f3b34 repeating-linear-gradient(45deg,transparent 0 46px,rgba(223,189,110,.05) 46px 47px);font-family:"EB Garamond",Georgia,serif;font-size:17px}
+input,button{font-family:"EB Garamond",Georgia,serif;font-size:17px}
+.mast{border-bottom-color:rgba(223,189,110,.35)}.mast .kicker{color:var(--brass)}h1{color:var(--og)}.mast a.tag{color:var(--brass);font-size:16px}
+h2{font:700 16px/1.25 "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.card{background:var(--card);border:1.5px solid var(--frame);border-radius:14px;box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6px color-mix(in srgb,var(--frame) 50%,transparent),var(--sh);border-top-width:1.5px}
+.card.lit{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,var(--card))}
+.hero{border:1.5px solid var(--frame);border-radius:14px}
+.hero button,.hero a.btn{background:var(--brass);color:#1c160b}
+details{color:var(--og)}#more summary{color:var(--og)}
+.embed body{background:transparent;padding:0 2px 24px}.embed .mast{display:none}
+</style><script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script></head><body><div class="wrap">
+<header class="mast"><div><div class="kicker">Family Hub</div><h1>Lights</h1></div><a class="tag" href="hub/">Back to the hub</a></header>
 <section class="hero" id="hero"></section>
 <div class="grid" id="rooms"></div>
 <details id="more" hidden><summary>Bridge settings</summary>
